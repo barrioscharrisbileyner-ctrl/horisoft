@@ -19,6 +19,7 @@ class AuditMiddlewareTests(TestCase):
             {
                 'titulo': 'Aviso auditado',
                 'contenido': 'Contenido de prueba',
+                'tipo': 'Otro',
                 'dirigido_a': 'Todos',
                 'dato_privado': 'no debe persistirse',
             },

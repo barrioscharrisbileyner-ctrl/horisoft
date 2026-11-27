@@ -297,13 +297,11 @@ las pruebas manuales no forman parte del total automatizado.
 
 ## 13. Auditoría de dependencias y límite de producción
 
-La última auditoría reportó **0 vulnerabilidades en dependencias de
-producción** (`npm audit --omit=dev`). La auditoría completa aún informa dos
-advisories moderados de `minimatch`, transitivo de `nodemon`; npm propone como
-arreglo forzado instalar `nodemon@1.0.2`, un downgrade incompatible, por lo
-que no se aplicó. Revisar la actualización de esa cadena antes de usar
-`npm run dev`. Este backend conserva datos en memoria y no está aprobado para
-despliegue productivo.
+El proyecto requiere Node.js 20 o 22+ (`package.json`). `minimatch` se fuerza
+a una versión corregida compatible con esos runtimes; `npm audit` reporta
+cero vulnerabilidades en la instalación validada. Mantén `package-lock.json`
+sincronizado con `package.json` ejecutando `npm install`. Este backend
+conserva datos en memoria y no está aprobado para despliegue productivo.
 
 ## 14. Control de versiones
 

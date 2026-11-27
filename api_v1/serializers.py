@@ -8,7 +8,6 @@ from reservas.forms import ReservaForm
 from residentes.access import propiedades_accesibles
 from residentes.models import Residencia
 from usuarios.models import ROL_RESIDENTE
-from usuarios.permisos import obtener_rol
 
 User = get_user_model()
 

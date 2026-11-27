@@ -1,4 +1,5 @@
 {% extends 'residentes/base.html' %}
+{% load static %}
 {% block titulo %}Reservas{% endblock %}
 {% block contenido %}
 <div class="d-flex justify-content-between align-items-center mb-3">
@@ -6,11 +7,16 @@
   {% if puede_reservar %}
   <a href="{% url 'reservas:crear' %}" class="btn btn-success">+ Nueva reserva</a>
   {% endif %}
+  {% if puede_gestionar %}
+  <a href="{% url 'reservas:pagos_verificar' %}" class="btn btn-outline-primary">
+    Reservas por verificar <span class="badge text-bg-secondary">{{ reservas_por_verificar }}</span>
+  </a>
+  {% endif %}
 </div>
 
 <form method="get" class="row g-2 mb-3">
   <div class="col-md-4">
-    <select name="zona" class="form-select">
+    <select id="id_zona_filtro" name="zona" class="form-select">
       <option value="">Todas las zonas</option>
       {% for z in zonas %}<option value="{{ z.pk }}" {% if zona_filtro == z.pk|stringformat:"s" %}selected{% endif %}>{{ z.nombre }}</option>{% endfor %}
     </select>
@@ -21,13 +27,26 @@
       {% for valor, etiqueta in estados %}<option value="{{ valor }}" {% if estado_filtro == valor %}selected{% endif %}>{{ etiqueta }}</option>{% endfor %}
     </select>
   </div>
+  <div class="col-md-3">
+    <label class="visually-hidden" for="filtro-fecha">Fecha</label>
+    <input id="filtro-fecha" type="date" name="fecha" class="form-control" value="{{ fecha_filtro }}">
+  </div>
   <div class="col-md-2"><button class="btn btn-outline-secondary w-100" type="submit">Filtrar</button></div>
 </form>
+
+<section class="alert alert-light border"
+         data-disponibilidad
+         data-endpoint="{% url 'reservas:disponibilidad' %}"
+         data-zona="#id_zona_filtro"
+         data-fecha="#filtro-fecha">
+  <strong>Disponibilidad (se actualiza cada 12 segundos)</strong>
+  <div data-disponibilidad-resultado aria-live="polite"></div>
+</section>
 
 <div class="table-responsive">
 <table class="table table-striped table-hover align-middle">
   <thead class="table-light">
-    <tr><th>Fecha</th><th>Horario</th><th>Zona</th><th>Residencia</th><th>Estado</th><th></th></tr>
+    <tr><th>Fecha</th><th>Horario</th><th>Zona</th><th>Residencia</th><th>Estado</th><th>Pago</th><th></th></tr>
   </thead>
   <tbody>
     {% for r in reservas %}
@@ -41,11 +60,13 @@
         {% elif r.estado == 'Cancelada' %}<span class="badge text-bg-secondary">Cancelada</span>
         {% else %}<span class="badge text-bg-warning">Pendiente</span>{% endif %}
       </td>
+      <td>{{ r.valor_a_pagar }} · {{ r.estado_pago }}</td>
       <td class="text-end">
-        {% if puede_gestionar and r.estado == 'Pendiente' %}
+        {% if puede_gestionar and r.estado == 'Pendiente' and r.estado_pago != 'Por verificar' %}
         <form method="post" action="{% url 'reservas:estado' r.pk %}" class="d-inline">
           {% csrf_token %}<input type="hidden" name="estado" value="Confirmada">
-          <button type="submit" class="btn btn-sm btn-outline-success">Confirmar</button>
+          <button type="submit" class="btn btn-sm btn-outline-success"
+                  onclick="return confirm('¿Confirmar esta reserva?');">Confirmar</button>
         </form>
         {% endif %}
         {% if puede_reservar and r.estado != 'Cancelada' %}
@@ -58,6 +79,9 @@
         {% if puede_gestionar %}
         <a href="{% url 'reservas:editar' r.pk %}" class="btn btn-sm btn-outline-primary">Editar</a>
         {% endif %}
+        {% if r.comprobante %}
+        <a href="{% url 'reservas:comprobante' r.pk %}" class="btn btn-sm btn-outline-secondary">Comprobante</a>
+        {% endif %}
         {% if puede_eliminar %}
         <form method="post" action="{% url 'reservas:eliminar' r.pk %}" class="d-inline"
               onsubmit="return confirm('¿Eliminar esta reserva? Esta acción no se puede deshacer.');">
@@ -68,7 +92,7 @@
       </td>
     </tr>
     {% empty %}
-    <tr><td colspan="6" class="text-center text-muted">No hay reservas para mostrar.</td></tr>
+    <tr><td colspan="7" class="text-center text-muted">No hay reservas para mostrar.</td></tr>
     {% endfor %}
   </tbody>
 </table>
@@ -78,17 +102,18 @@
 <nav>
   <ul class="pagination justify-content-center">
     {% if reservas.has_previous %}
-      <li class="page-item"><a class="page-link" href="?page={{ reservas.previous_page_number }}&zona={{ zona_filtro }}&estado={{ estado_filtro }}">« Anterior</a></li>
+      <li class="page-item"><a class="page-link" href="?page={{ reservas.previous_page_number }}&zona={{ zona_filtro }}&estado={{ estado_filtro }}&fecha={{ fecha_filtro }}">« Anterior</a></li>
     {% else %}
       <li class="page-item disabled"><span class="page-link">« Anterior</span></li>
     {% endif %}
     <li class="page-item active"><span class="page-link">Página {{ reservas.number }} de {{ reservas.paginator.num_pages }}</span></li>
     {% if reservas.has_next %}
-      <li class="page-item"><a class="page-link" href="?page={{ reservas.next_page_number }}&zona={{ zona_filtro }}&estado={{ estado_filtro }}">Siguiente »</a></li>
+      <li class="page-item"><a class="page-link" href="?page={{ reservas.next_page_number }}&zona={{ zona_filtro }}&estado={{ estado_filtro }}&fecha={{ fecha_filtro }}">Siguiente »</a></li>
     {% else %}
       <li class="page-item disabled"><span class="page-link">Siguiente »</span></li>
     {% endif %}
   </ul>
 </nav>
 {% endif %}
+<script src="{% static 'reservas/disponibilidad.js' %}" defer></script>
 {% endblock %}

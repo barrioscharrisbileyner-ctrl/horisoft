@@ -7,11 +7,11 @@
 </div>
 <div class="table-responsive">
   <table class="table table-striped">
-    <thead><tr><th>Nombre</th><th>Documento</th><th>Turno</th><th>Estado</th></tr></thead>
+    <thead><tr><th>Nombre</th>{% if es_admin %}<th>Documento</th>{% endif %}<th>Turno</th><th>Estado</th></tr></thead>
     <tbody>
       {% for vigilante in vigilantes %}
-      <tr><td>{{ vigilante.nombre }}</td><td>{{ vigilante.documento }}</td><td>{{ vigilante.turno }}</td><td>{{ vigilante.estado }}</td></tr>
-      {% empty %}<tr><td colspan="4">No hay vigilantes registrados.</td></tr>{% endfor %}
+      <tr><td>{{ vigilante.nombre }}</td>{% if es_admin %}<td>{{ vigilante.documento }}</td>{% endif %}<td>{{ vigilante.turno }}</td><td>{{ vigilante.estado }}</td></tr>
+      {% empty %}<tr><td colspan="{% if es_admin %}4{% else %}3{% endif %}">No hay vigilantes registrados.</td></tr>{% endfor %}
     </tbody>
   </table>
 </div>

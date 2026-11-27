@@ -1,0 +1,39 @@
+{% extends "residentes/base.html" %}
+{% load static %}
+{% block titulo %}Validar visita por QR{% endblock %}
+{% block contenido %}
+<h1 class="h3">Validar código QR de visita</h1>
+{% if not propiedades %}
+<div class="alert alert-warning">Tu usuario no tiene una copropiedad asignada para validar visitas.</div>
+{% else %}
+<div id="lector-qr" class="mb-2" style="max-width: 420px;" aria-label="Lector de códigos QR"></div>
+<div class="d-flex flex-wrap gap-2 mb-2">
+  <button type="button" id="abrir-camara" class="btn btn-primary" hidden>Abrir cámara</button>
+  <button type="button" id="cambiar-camara" class="btn btn-outline-secondary" hidden>Cambiar cámara</button>
+</div>
+<p id="estado-lector" class="text-muted" aria-live="polite">
+  Abriendo la cámara del dispositivo… Si no se abre, pulsa "Abrir cámara" o ingresa el código manualmente.
+</p>
+<form id="form-validar-qr" method="post" class="card card-body">
+  {% csrf_token %}
+  <div class="mb-3">
+    <label class="form-label" for="propiedad">Copropiedad</label>
+    <select class="form-select" id="propiedad" name="propiedad" required>
+      {% for propiedad in propiedades %}
+      <option value="{{ propiedad.pk }}" {% if propiedad_seleccionada.pk == propiedad.pk %}selected{% endif %}>
+        {{ propiedad.nombre }}
+      </option>
+      {% endfor %}
+    </select>
+  </div>
+  <div class="mb-3">
+    <label class="form-label" for="token-qr">Código del QR</label>
+    <input class="form-control" id="token-qr" name="token" autocomplete="off" required>
+    <div class="form-text">Si no se puede usar la cámara, escribe aquí el código recibido.</div>
+  </div>
+  <button class="btn btn-success align-self-start" type="submit">Validar y registrar ingreso</button>
+</form>
+{% endif %}
+<script src="{% static 'seguridad/html5-qrcode.min.js' %}" defer></script>
+<script src="{% static 'seguridad/lector_qr.js' %}" defer></script>
+{% endblock %}

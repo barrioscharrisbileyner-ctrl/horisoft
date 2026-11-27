@@ -1,0 +1,25 @@
+{% extends "residentes/base.html" %}
+{% block titulo %}Intentos de validación QR{% endblock %}
+{% block contenido %}
+<h1 class="h3">Trazabilidad de códigos QR</h1>
+<div class="table-responsive">
+  <table class="table table-striped align-middle">
+    <thead><tr><th>Fecha</th><th>Copropiedad</th><th>Tipo</th><th>Usuario</th><th>Resultado</th><th>Visitante</th></tr></thead>
+    <tbody>
+      {% for intento in intentos %}
+      <tr>
+        <td>{{ intento.fecha|date:"d/m/Y H:i:s" }}</td>
+        <td>{{ intento.propiedad_horizontal.nombre }}</td>
+        <td>{{ intento.tipo }}</td>
+        <td>{{ intento.usuario|default:"Usuario no disponible" }}</td>
+        <td>{{ intento.resultado }}</td>
+        <td>{{ intento.autorizacion.nombre_visitante|default:"—" }}</td>
+      </tr>
+      {% empty %}
+      <tr><td colspan="6" class="text-center text-muted">No hay intentos de validación registrados.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% include "residentes/paginacion.html" %}
+{% endblock %}

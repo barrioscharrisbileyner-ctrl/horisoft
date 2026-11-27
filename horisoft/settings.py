@@ -94,6 +94,7 @@ INSTALLED_APPS = [
     'proveedores',
     'configuracion',
     'auditoria',
+    'notificaciones',
 ]
 
 MIDDLEWARE = [
@@ -122,6 +123,8 @@ TEMPLATES = [
                 'django.contrib.auth.context_processors.auth',
                 'django.contrib.messages.context_processors.messages',
                 'usuarios.context_processors.rol_actual',
+                'comunicaciones.context_processors.comunicados_urgentes',
+                'notificaciones.context_processors.notificaciones_no_leidas',
             ],
         },
     },
@@ -131,7 +134,22 @@ WSGI_APPLICATION = 'horisoft.wsgi.application'
 
 # Base de datos: MySQL configurado por entorno; si no existe ninguna variable de
 # conexión, usamos SQLite para facilitar pruebas locales y CI.
-if 'test' in sys.argv:
+if 'test' in sys.argv and os.environ.get('HORISOFT_TEST_DATABASE', '').lower() == 'mysql':
+    DATABASES = {
+        'default': {
+            'ENGINE': 'django.db.backends.mysql',
+            'NAME': os.environ.get('MYSQL_NAME', 'horisoft_test'),
+            'USER': os.environ.get('MYSQL_USER', 'horisoft_app'),
+            'PASSWORD': os.environ.get('MYSQL_PASSWORD', ''),
+            'HOST': os.environ.get('MYSQL_HOST', '127.0.0.1'),
+            'PORT': os.environ.get('MYSQL_PORT', '3306'),
+            'OPTIONS': {
+                'init_command': "SET sql_mode='STRICT_TRANS_TABLES'",
+                'charset': 'utf8mb4',
+            },
+        }
+    }
+elif 'test' in sys.argv:
     DATABASES = {
         'default': {
             'ENGINE': 'django.db.backends.sqlite3',
@@ -184,6 +202,10 @@ STORAGES = {
         'BACKEND': 'whitenoise.storage.CompressedManifestStaticFilesStorage',
     },
 }
+if 'test' in sys.argv:
+    STORAGES['staticfiles'] = {
+        'BACKEND': 'django.contrib.staticfiles.storage.StaticFilesStorage',
+    }
 
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 

@@ -6,6 +6,19 @@ from residentes.models import PropiedadHorizontal
 
 
 class Comunicado(models.Model):
+    TIPO_JUNTA = 'Junta o reunión'
+    TIPO_LIMPIEZA = 'Jornada de limpieza'
+    TIPO_FUMIGACION = 'Fumigación'
+    TIPO_EMERGENCIA = 'Emergencia'
+    TIPO_OTRO = 'Otro'
+    TIPOS = [
+        (TIPO_JUNTA, 'Junta o reunión'),
+        (TIPO_LIMPIEZA, 'Jornada de limpieza'),
+        (TIPO_FUMIGACION, 'Fumigación'),
+        (TIPO_EMERGENCIA, 'Emergencia'),
+        (TIPO_OTRO, 'Otro'),
+    ]
+
     DIRIGIDO_A_TODOS = 'Todos'
     DIRIGIDO_A_ADMINISTRADORES = 'Administradores'
     DIRIGIDO_A_RESIDENTES = 'Residentes'
@@ -28,6 +41,9 @@ class Comunicado(models.Model):
     id_comunicado = models.AutoField(primary_key=True)
     titulo = models.CharField('Título', max_length=200)
     contenido = models.TextField('Contenido')
+    tipo = models.CharField('Tipo', max_length=30, choices=TIPOS, default=TIPO_OTRO)
+    fecha_evento = models.DateTimeField('Fecha y hora del evento', null=True, blank=True)
+    vigencia_hasta = models.DateField('Vigente hasta', null=True, blank=True)
     dirigido_a = models.CharField('Dirigido a', max_length=20, choices=DESTINATARIOS, default=DIRIGIDO_A_TODOS)
     autor = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name='comunicados', verbose_name='Autor')
     propiedad_horizontal = models.ForeignKey(

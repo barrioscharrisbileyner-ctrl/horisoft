@@ -1,0 +1,14 @@
+{% extends "residentes/base.html" %}
+{% block titulo %}Corregir ítem{% endblock %}
+{% block contenido %}
+<h2>Corregir ítem de inventario</h2>
+<p class="text-muted">Solo el Administrador puede corregir ítems. Si cambias la cantidad queda un ajuste en el historial.</p>
+<form method="post" class="card card-body col-lg-8">
+    {% csrf_token %}
+    {{ form.as_p }}
+    <div class="d-flex gap-2">
+        <button type="submit" class="btn btn-success">Guardar corrección</button>
+        <a class="btn btn-outline-secondary" href="{% url 'inventario:inventario' %}">Cancelar</a>
+    </div>
+</form>
+{% endblock %}

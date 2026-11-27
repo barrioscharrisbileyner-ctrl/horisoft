@@ -1,0 +1,63 @@
+{% extends "residentes/base.html" %}
+{% block titulo %}{{ movimiento.numero_documento }}{% endblock %}
+{% block contenido %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2>{{ movimiento.tipo }} {{ movimiento.numero_documento }}</h2>
+    <a href="{% url 'inventario:movimientos' %}" class="btn btn-outline-secondary">Volver a movimientos</a>
+</div>
+<div class="card card-body mb-3">
+    <dl class="row mb-0">
+        <dt class="col-sm-3">Ítem</dt><dd class="col-sm-9">{{ movimiento.item.nombre }} ({{ movimiento.item.categoria }})</dd>
+        <dt class="col-sm-3">Cantidad</dt><dd class="col-sm-9">{{ movimiento.cantidad }} (disponible: {{ movimiento.cantidad_antes }} → {{ movimiento.cantidad_despues }})</dd>
+        <dt class="col-sm-3">Origen</dt><dd class="col-sm-9">{{ movimiento.ubicacion_origen|default:"—" }}</dd>
+        <dt class="col-sm-3">Destino</dt><dd class="col-sm-9">{{ movimiento.ubicacion_destino|default:"—" }}</dd>
+        <dt class="col-sm-3">Motivo o evento</dt><dd class="col-sm-9">{{ movimiento.motivo }}</dd>
+        <dt class="col-sm-3">Persona</dt><dd class="col-sm-9">{{ movimiento.responsable|default:"—" }}</dd>
+        <dt class="col-sm-3">Observaciones</dt><dd class="col-sm-9">{{ movimiento.observaciones|default:"—" }}</dd>
+        <dt class="col-sm-3">Registrado por</dt><dd class="col-sm-9">{{ movimiento.registrado_por|default:"—" }} · {{ movimiento.fecha|date:"d/m/Y H:i" }}</dd>
+        {% if movimiento.salida_relacionada %}
+        <dt class="col-sm-3">Salida relacionada</dt><dd class="col-sm-9"><a href="{% url 'inventario:movimiento' movimiento.salida_relacionada.pk %}">{{ movimiento.salida_relacionada.numero_documento }}</a></dd>
+        {% endif %}
+        {% if movimiento.tipo == 'Salida' %}
+        <dt class="col-sm-3">Pendiente de retorno</dt><dd class="col-sm-9">{{ movimiento.cantidad_pendiente }} de {{ movimiento.cantidad }}</dd>
+        {% endif %}
+    </dl>
+</div>
+
+<div class="d-flex flex-wrap gap-2 mb-4">
+    <a class="btn btn-primary" href="{% url 'inventario:documento' movimiento.pk %}" target="_blank" rel="noopener">Ver / imprimir documento para firma</a>
+    {% if movimiento.documento_firmado %}
+    <a class="btn btn-outline-primary" href="{% url 'inventario:archivo' movimiento.pk %}">Descargar documento firmado</a>
+    {% endif %}
+    {% if movimiento.tipo == 'Salida' and movimiento.cantidad_pendiente > 0 %}
+    <a class="btn btn-success" href="{% url 'inventario:retorno' movimiento.pk %}">Registrar retorno</a>
+    {% endif %}
+</div>
+
+<div class="card card-body mb-4 col-lg-8">
+    <h3 class="h5">Documento firmado</h3>
+    {% if movimiento.documento_firmado %}
+        <p class="text-success mb-2">Cargado el {{ movimiento.documento_cargado|date:"d/m/Y H:i" }}.</p>
+    {% else %}
+        <p class="text-warning mb-2">Aún no se ha adjuntado el documento firmado.</p>
+    {% endif %}
+    {% if puede_adjuntar %}
+    <form method="post" action="{% url 'inventario:adjuntar' movimiento.pk %}" enctype="multipart/form-data">
+        {% csrf_token %}
+        {{ form_documento.as_p }}
+        <button class="btn btn-success" type="submit">{% if movimiento.documento_firmado %}Reemplazar documento{% else %}Adjuntar documento firmado{% endif %}</button>
+    </form>
+    {% else %}
+    <p class="text-muted mb-0">Solo el Administrador puede reemplazar un documento ya adjuntado.</p>
+    {% endif %}
+</div>
+
+{% if movimiento.tipo == 'Salida' %}
+<h3 class="h5">Retornos de esta salida</h3>
+<ul class="list-group mb-3">
+    {% for retorno in retornos %}
+    <li class="list-group-item"><a href="{% url 'inventario:movimiento' retorno.pk %}">{{ retorno.numero_documento }}</a> · {{ retorno.cantidad }} unidades · {{ retorno.fecha|date:"d/m/Y H:i" }} · {% if retorno.documento_firmado %}firmado{% else %}sin documento firmado{% endif %}</li>
+    {% empty %}<li class="list-group-item text-muted">Aún no se han retornado unidades.</li>{% endfor %}
+</ul>
+{% endif %}
+{% endblock %}

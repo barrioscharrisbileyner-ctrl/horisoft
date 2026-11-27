@@ -1,0 +1,47 @@
+{% extends "residentes/base.html" %}
+{% block titulo %}Movimientos de inventario{% endblock %}
+{% block contenido %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2>Movimientos de inventario{% if item_filtrado %}: {{ item_filtrado.nombre }}{% endif %}</h2>
+    <a href="{% url 'inventario:inventario' %}" class="btn btn-outline-secondary">Volver al inventario</a>
+</div>
+<form method="get" class="row g-2 mb-3">
+    {% if item_filtrado %}<input type="hidden" name="item" value="{{ item_filtrado.pk }}">{% endif %}
+    <div class="col-auto">
+        <select name="tipo" class="form-select">
+            <option value="">Todos los tipos</option>
+            {% for valor, etiqueta in tipos %}<option value="{{ valor }}" {% if tipo_filtro == valor %}selected{% endif %}>{{ etiqueta }}</option>{% endfor %}
+        </select>
+    </div>
+    <div class="col-auto form-check align-self-center">
+        <input class="form-check-input" type="checkbox" name="pendientes" value="1" id="pendientes" {% if solo_pendientes %}checked{% endif %}>
+        <label class="form-check-label" for="pendientes">Solo salidas pendientes de retorno</label>
+    </div>
+    <div class="col-auto"><button class="btn btn-outline-primary" type="submit">Filtrar</button></div>
+</form>
+<div class="table-responsive">
+    <table class="table table-striped align-middle">
+        <thead>
+            <tr><th>Documento</th><th>Fecha</th><th>Tipo</th><th>Ítem</th><th>Cantidad</th><th>Origen → Destino</th><th>Pendiente</th><th>Firmado</th><th></th></tr>
+        </thead>
+        <tbody>
+            {% for mov in movimientos %}
+            <tr>
+                <td><a href="{% url 'inventario:movimiento' mov.pk %}">{{ mov.numero_documento }}</a></td>
+                <td>{{ mov.fecha|date:"d/m/Y H:i" }}</td>
+                <td>{{ mov.tipo }}</td>
+                <td>{{ mov.item.nombre }}</td>
+                <td>{{ mov.cantidad }}</td>
+                <td>{{ mov.ubicacion_origen|default:"—" }} → {{ mov.ubicacion_destino|default:"—" }}</td>
+                <td>{% if mov.pendiente is not None %}{{ mov.pendiente }}{% else %}—{% endif %}</td>
+                <td>{% if mov.documento_firmado %}Sí{% else %}No{% endif %}</td>
+                <td class="text-end">
+                    {% if mov.pendiente %}<a class="btn btn-sm btn-outline-success" href="{% url 'inventario:retorno' mov.pk %}">Registrar retorno</a>{% endif %}
+                </td>
+            </tr>
+            {% empty %}<tr><td colspan="9">No hay movimientos registrados.</td></tr>{% endfor %}
+        </tbody>
+    </table>
+</div>
+{% include "residentes/paginacion.html" %}
+{% endblock %}

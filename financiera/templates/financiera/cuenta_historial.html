@@ -1,0 +1,13 @@
+{% extends "residentes/base.html" %}
+{% block titulo %}Historial de la cuenta{% endblock %}
+{% block contenido %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h1 class="h3">Historial de la cuenta</h1>
+  <a class="btn btn-outline-secondary" href="{% url 'financiera:cuentas' %}">Volver a cuentas</a>
+</div>
+<div class="card card-body mb-3">
+  <div><strong>{{ cuenta.concepto }}</strong> · {{ cuenta.residencia }}</div>
+  <div>Valor ${{ cuenta.valor }} · Pagado ${{ cuenta.valor_pagado }} · Vence {{ cuenta.fecha_vencimiento|date:"d/m/Y" }} · {% if cuenta.activo %}{{ cuenta.estado }}{% else %}Anulada{% endif %}</div>
+</div>
+{% include "financiera/_correcciones_tabla.html" %}
+{% endblock %}

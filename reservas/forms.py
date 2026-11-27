@@ -12,7 +12,6 @@ ResidenciaForm en el módulo Residentes) y equivalen a las del prototipo Express
 """
 from django import forms
 from django.core.exceptions import ValidationError
-from django.db import transaction
 from django.utils import timezone
 
 from residentes.access import propiedades_accesibles
@@ -43,7 +42,10 @@ class ReservaForm(forms.ModelForm):
         model = Reserva
         # El estado no se elige al crear: nace "Pendiente" y se cambia con las
         # acciones Confirmar / Cancelar de la lista.
-        fields = ['zona', 'residencia', 'fecha', 'hora_inicio', 'hora_fin', 'observaciones']
+        fields = [
+            'zona', 'residencia', 'fecha', 'hora_inicio', 'hora_fin',
+            'observaciones', 'comprobante',
+        ]
         widgets = {
             'zona': forms.Select(attrs={'class': 'form-select'}),
             'residencia': forms.Select(attrs={'class': 'form-select'}),
@@ -51,6 +53,7 @@ class ReservaForm(forms.ModelForm):
             'hora_inicio': forms.TimeInput(format='%H:%M', attrs={'class': 'form-control', 'type': 'time'}),
             'hora_fin': forms.TimeInput(format='%H:%M', attrs={'class': 'form-control', 'type': 'time'}),
             'observaciones': forms.TextInput(attrs={'class': 'form-control'}),
+            'comprobante': forms.ClearableFileInput(attrs={'class': 'form-control'}),
         }
 
     def __init__(self, *args, usuario=None, **kwargs):
@@ -96,6 +99,11 @@ class ReservaForm(forms.ModelForm):
                 and zona.propiedad_horizontal_id != residencia.unidad.propiedad_horizontal_id
         ):
                 self.add_error('zona', 'La zona y la residencia deben pertenecer a la misma copropiedad.')
+        if zona and zona.costo_reserva > 0 and not datos.get('comprobante') and not self.instance.comprobante:
+            self.add_error(
+                'comprobante',
+                'Adjunta un comprobante para reservar esta zona de pago.',
+            )
 
         # Regla 2: no reservar en el pasado. Se compara con la fecha LOCAL (Bogotá).
         if fecha and fecha < timezone.localdate() and (not self.instance.pk or 'fecha' in self.changed_data):
@@ -114,15 +122,12 @@ class ReservaForm(forms.ModelForm):
 
         # Regla 4: sin cruce de horario (solo si lo anterior está bien)
         if zona and fecha and horas_validas and not self.errors:
-            with transaction.atomic():
-                cruces = Reserva.objects.select_for_update().filter(
-                    zona=zona,
-                    fecha=fecha,
-                    hora_inicio__lt=fin,
-                    hora_fin__gt=inicio,
-                ).exclude(estado=Reserva.ESTADO_CANCELADA)
-                if self.instance.pk:
-                    cruces = cruces.exclude(pk=self.instance.pk)
-                if cruces.exists():
-                    raise ValidationError('Ya existe una reserva activa para esa zona en ese horario.')
+            if Reserva.hay_cruce(
+                zona,
+                fecha,
+                inicio,
+                fin,
+                excluir_pk=self.instance.pk if self.instance.pk else None,
+            ):
+                raise ValidationError('Ya existe una reserva activa para esa zona en ese horario.')
         return datos

@@ -1,4 +1,5 @@
 {% extends 'residentes/base.html' %}
+{% load static %}
 {% block titulo %}{{ titulo }}{% endblock %}
 {% block contenido %}
 <h2>{{ titulo }}</h2>
@@ -8,7 +9,7 @@
   Comunícate con la administración para que registren tu residencia.
 </div>
 {% endif %}
-<form method="post" novalidate>
+<form method="post" enctype="multipart/form-data" novalidate>
   {% csrf_token %}
   {% if form.non_field_errors %}
     <div class="alert alert-danger">{{ form.non_field_errors }}</div>
@@ -22,7 +23,18 @@
     {% endif %}
   </div>
   {% endfor %}
+  <section class="alert alert-light border mt-3"
+           data-disponibilidad
+           data-endpoint="{% url 'reservas:disponibilidad' %}"
+           data-zona="#id_zona"
+           data-fecha="#id_fecha"
+           data-inicio="#id_hora_inicio"
+           data-fin="#id_hora_fin">
+    <strong>Disponibilidad actualizada automáticamente</strong>
+    <div data-disponibilidad-resultado aria-live="polite"></div>
+  </section>
   <button type="submit" class="btn btn-success" {% if sin_residencia %}disabled{% endif %}>Guardar</button>
   <a href="{% url 'reservas:lista' %}" class="btn btn-secondary">Cancelar</a>
 </form>
+<script src="{% static 'reservas/disponibilidad.js' %}" defer></script>
 {% endblock %}

@@ -7,6 +7,8 @@
   <div class="col-md-3"><div class="card h-100"><div class="card-body"><h2 class="h6">PQR abiertas</h2><p class="display-6">{{ pqrs_abiertas }}</p><a href="{% url 'pqrs:lista' %}">Ver PQR</a></div></div></div>
   <div class="col-md-3"><div class="card h-100"><div class="card-body"><h2 class="h6">Reservas de hoy</h2><p class="display-6">{{ reservas_hoy }}</p><a href="{% url 'reservas:lista' %}">Ver reservas</a></div></div></div>
   <div class="col-md-3"><div class="card h-100"><div class="card-body"><h2 class="h6">Inventario bajo mínimo</h2><p class="display-6">{{ inventario_bajo_minimo|length }}</p><a href="{% url 'inventario:inventario' %}">Ver inventario</a></div></div></div>
+  <div class="col-md-3"><div class="card h-100"><div class="card-body"><h2 class="h6">Reservas por verificar</h2><p class="display-6">{{ reservas_por_verificar }}</p><a href="{% url 'reservas:pagos_verificar' %}">Revisar reservas</a></div></div></div>
+  <div class="col-md-3"><div class="card h-100"><div class="card-body"><h2 class="h6">Pagos por verificar</h2><p class="display-6">{{ pagos_por_verificar }}</p><a href="{% url 'financiera:pagos_verificar' %}">Revisar pagos</a></div></div></div>
 </div>
 <div class="row g-4">
   <section class="col-lg-6">

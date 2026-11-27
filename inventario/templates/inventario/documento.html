@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ movimiento.numero_documento }} — {{ movimiento.titulo_documento }}</title>
+  <style>
+    body { font-family: Arial, Helvetica, sans-serif; color: #111; margin: 2rem auto; max-width: 820px; padding: 0 1rem; }
+    h1 { font-size: 1.35rem; margin: 0 0 .25rem; }
+    .encabezado { display: flex; justify-content: space-between; align-items: flex-start; border-bottom: 2px solid #111; padding-bottom: .75rem; margin-bottom: 1rem; }
+    .numero { font-size: 1.2rem; font-weight: 700; text-align: right; }
+    table { border-collapse: collapse; width: 100%; margin-bottom: 1.25rem; }
+    th, td { border: 1px solid #555; padding: .45rem .6rem; text-align: left; vertical-align: top; font-size: .92rem; }
+    th { background: #eee; width: 28%; }
+    .firmas { display: flex; gap: 2rem; margin-top: 3.5rem; }
+    .firma { flex: 1; font-size: .9rem; }
+    .firma .linea { border-top: 1px solid #111; margin-top: 3rem; padding-top: .3rem; }
+    .firma p { margin: .8rem 0 0; }
+    .acciones { margin-bottom: 1rem; }
+    .acciones button, .acciones a { padding: .45rem .9rem; font-size: .95rem; margin-right: .5rem; }
+    @media print { .acciones { display: none; } body { margin: 0; } }
+  </style>
+</head>
+<body>
+  <div class="acciones">
+    <button type="button" onclick="window.print()">Imprimir / guardar como PDF</button>
+    <a href="{% url 'inventario:movimiento' movimiento.pk %}">Volver al movimiento</a>
+  </div>
+  <div class="encabezado">
+    <div>
+      <h1>{{ movimiento.titulo_documento }}</h1>
+      <div>{{ copropiedad.nombre }}{% if copropiedad.nit %} · NIT {{ copropiedad.nit }}{% endif %}</div>
+    </div>
+    <div class="numero">{{ movimiento.numero_documento }}<br><small>{{ movimiento.fecha|date:"d/m/Y H:i" }}</small></div>
+  </div>
+  <table>
+    <tr><th>Ítem</th><td>{{ movimiento.item.nombre }} ({{ movimiento.item.categoria }})</td></tr>
+    <tr><th>Cantidad</th><td><strong>{{ movimiento.cantidad }}</strong> unidades</td></tr>
+    <tr><th>Ubicación de origen</th><td>{{ movimiento.ubicacion_origen|default:"—" }}</td></tr>
+    <tr><th>Ubicación de destino</th><td>{{ movimiento.ubicacion_destino|default:"—" }}</td></tr>
+    <tr><th>Motivo o evento</th><td>{{ movimiento.motivo }}</td></tr>
+    <tr><th>Persona que {% if movimiento.tipo == 'Salida' or movimiento.tipo == 'Ingreso' %}recibe{% else %}entrega{% endif %}</th><td>{{ movimiento.responsable|default:"—" }}</td></tr>
+    {% if movimiento.salida_relacionada %}
+    <tr><th>Salida relacionada</th><td>{{ movimiento.salida_relacionada.numero_documento }} ({{ movimiento.salida_relacionada.cantidad }} unidades, {{ movimiento.salida_relacionada.fecha|date:"d/m/Y" }})</td></tr>
+    {% endif %}
+    <tr><th>Disponible en la ubicación base</th><td>{{ movimiento.cantidad_antes }} antes · {{ movimiento.cantidad_despues }} después</td></tr>
+    <tr><th>Observaciones</th><td>{{ movimiento.observaciones|default:"—" }}</td></tr>
+    <tr><th>Registrado por</th><td>{{ movimiento.registrado_por|default:"—" }}</td></tr>
+  </table>
+  <div class="firmas">
+    <div class="firma"><strong>{{ firma_entrega }}</strong>
+      <p>Nombre:</p><p>Cédula:</p><p>Fecha:</p>
+      <div class="linea">Firma</div></div>
+    <div class="firma"><strong>{{ firma_recibe }}</strong>
+      <p>Nombre:</p><p>Cédula:</p><p>Fecha:</p>
+      <div class="linea">Firma</div></div>
+  </div>
+</body>
+</html>

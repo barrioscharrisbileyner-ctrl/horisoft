@@ -1,0 +1,16 @@
+{% extends "residentes/base.html" %}
+{% block titulo %}Registrar pago administrativo{% endblock %}
+{% block contenido %}
+<h2>Registrar pago administrativo</h2>
+<div class="alert alert-info">
+  <strong>{{ cuenta.concepto }}</strong> · Saldo pendiente: {{ cuenta.saldo_pendiente }}
+</div>
+<form method="post" class="card card-body">
+  {% csrf_token %}
+  {{ form.as_p }}
+  <div class="d-flex gap-2">
+    <button class="btn btn-success" type="submit">Registrar pago</button>
+    <a class="btn btn-outline-secondary" href="{% url 'financiera:cuentas' %}">Cancelar</a>
+  </div>
+</form>
+{% endblock %}

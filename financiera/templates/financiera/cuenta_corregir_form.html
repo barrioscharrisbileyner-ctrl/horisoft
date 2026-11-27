@@ -1,0 +1,29 @@
+{% extends "residentes/base.html" %}
+{% block titulo %}{% if modo == 'anular' %}Anular cuenta de cobro{% else %}Corregir cuenta de cobro{% endif %}{% endblock %}
+{% block contenido %}
+<h1 class="h3 mb-3">{% if modo == 'anular' %}Anular cuenta de cobro{% else %}Corregir cuenta de cobro{% endif %}</h1>
+<div class="card card-body mb-3 col-lg-8">
+  <div><strong>{{ cuenta.concepto }}</strong> · {{ cuenta.residencia }}</div>
+  <div>Valor ${{ cuenta.valor }} · Pagado ${{ cuenta.valor_pagado }} · Vence {{ cuenta.fecha_vencimiento|date:"d/m/Y" }} · {{ cuenta.estado }}</div>
+</div>
+{% if modo == 'anular' %}
+<div class="alert alert-warning col-lg-8">
+  La cuenta no se borra: queda <strong>anulada</strong> con tu observación, el historial y un aviso al residente.
+  No se pueden anular cuentas con pagos registrados ni con un reporte de pago por verificar.
+</div>
+{% else %}
+<div class="alert alert-info col-lg-8">
+  Úsalo, por ejemplo, para corregir una cuenta cobrada dos veces. El cambio queda registrado y el residente recibe un aviso.
+  Si la cuenta está duplicada, normalmente conviene <a href="{% url 'financiera:cuenta_anular' cuenta.pk %}">anular la repetida</a>.
+</div>
+{% endif %}
+<form method="post" class="card card-body col-lg-8 mb-4">
+  {% csrf_token %}
+  {{ form.as_p }}
+  <div class="d-flex gap-2">
+    <button type="submit" class="btn {% if modo == 'anular' %}btn-danger{% else %}btn-success{% endif %}">{% if modo == 'anular' %}Anular cuenta{% else %}Guardar corrección{% endif %}</button>
+    <a class="btn btn-outline-secondary" href="{% url 'financiera:cuentas' %}">Cancelar</a>
+  </div>
+</form>
+{% include "financiera/_correcciones_tabla.html" %}
+{% endblock %}

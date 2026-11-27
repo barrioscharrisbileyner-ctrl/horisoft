@@ -174,7 +174,7 @@ class ResidentMeView(APIView):
 class PqrListCreateView(ListCreateAPIView):
     serializer_class = PQRSerializer
     permission_classes = [IsAuthenticated, RoleRequired]
-    allowed_roles = (ROL_ADMINISTRADOR, ROL_RESIDENTE, ROL_VIGILANTE)
+    allowed_roles = (ROL_ADMINISTRADOR, ROL_ADMINISTRATIVO, ROL_RESIDENTE)
 
     def get_queryset(self):
         pqrs = filtrar_por_propiedad(

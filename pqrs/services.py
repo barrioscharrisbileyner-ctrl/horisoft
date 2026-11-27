@@ -1,6 +1,6 @@
 from django.core.exceptions import ValidationError
 
-from usuarios.models import ROL_ADMINISTRADOR, ROL_RESIDENTE
+from usuarios.models import ROL_ADMINISTRADOR
 from usuarios.permisos import obtener_rol
 
 TIPOS_VALIDOS = ['Petición', 'Queja', 'Reclamo', 'Sugerencia']

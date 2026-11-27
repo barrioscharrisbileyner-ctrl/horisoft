@@ -1,0 +1,1892 @@
+{
+ "clases": [
+  {
+   "clase": "PropiedadHorizontal",
+   "app": "residentes",
+   "tabla": "residentes_propiedadhorizontal",
+   "doc": "Una copropiedad administrada por Horisoft.",
+   "atributos": [
+    {
+     "nombre": "id_ph",
+     "tipo": "PK",
+     "nota": ""
+    },
+    {
+     "nombre": "nombre",
+     "tipo": "String(150)",
+     "nota": ""
+    },
+    {
+     "nombre": "nit",
+     "tipo": "String(30)",
+     "nota": " ?"
+    }
+   ],
+   "metodos": [],
+   "asociaciones": []
+  },
+  {
+   "clase": "Persona",
+   "app": "residentes",
+   "tabla": "residentes_persona",
+   "doc": "Cualquier persona natural relacionada con la copropiedad: residente,",
+   "atributos": [
+    {
+     "nombre": "id_persona",
+     "tipo": "PK",
+     "nota": ""
+    },
+    {
+     "nombre": "numero_documento",
+     "tipo": "String(20)",
+     "nota": " {unique}"
+    },
+    {
+     "nombre": "nombre",
+     "tipo": "String(150)",
+     "nota": ""
+    },
+    {
+     "nombre": "telefono",
+     "tipo": "String(20)",
+     "nota": " ?"
+    },
+    {
+     "nombre": "email",
+     "tipo": "String(254)",
+     "nota": " ?"
+    }
+   ],
+   "metodos": [
+    {
+     "firma": "save()",
+     "derivado": false
+    }
+   ],
+   "asociaciones": []
+  },
+  {
+   "clase": "UnidadResidencial",
+   "app": "residentes",
+   "tabla": "residentes_unidadresidencial",
+   "doc": "Una unidad de propiedad: apartamento, casa o local",
+   "atributos": [
+    {
+     "nombre": "id_unidad",
+     "tipo": "PK",
+     "nota": ""
+    },
+    {
+     "nombre": "numero_unidad",
+     "tipo": "String(20)",
+     "nota": ""
+    },
+    {
+     "nombre": "tipo_unidad",
+     "tipo": "Choice",
+     "nota": ""
+    }
+   ],
+   "metodos": [],
+   "asociaciones": [
+    {
+     "campo": "propiedad_horizontal",
+     "destino": "PropiedadHorizontal",
+     "destino_app": "residentes",
+     "uno_a_uno": false,
+     "opcional": false
+    }
+   ]
+  },
+  {
+   "clase": "Residencia",
+   "app": "residentes",
+   "tabla": "residentes_residencia",
+   "doc": "Asocia una Persona con una Unidad Residencial bajo un rol determinado",
+   "atributos": [
+    {
+     "nombre": "id_residencia",
+     "tipo": "PK",
+     "nota": ""
+    },
+    {
+     "nombre": "rol",
+     "tipo": "Choice",
+     "nota": ""
+    },
+    {
+     "nombre": "fecha_inicio",
+     "tipo": "Date",
+     "nota": ""
+    },
+    {
+     "nombre": "activo",
+     "tipo": "Boolean",
+     "nota": ""
+    }
+   ],
+   "metodos": [
+    {
+     "firma": "save()",
+     "derivado": false
+    }
+   ],
+   "asociaciones": [
+    {
+     "campo": "persona",
+     "destino": "Persona",
+     "destino_app": "residentes",
+     "uno_a_uno": false,
+     "opcional": false
+    },
+    {
+     "campo": "unidad",
+     "destino": "UnidadResidencial",
+     "destino_app": "residentes",
+     "uno_a_uno": false,
+     "opcional": false
+    }
+   ]
+  },
+  {
+   "clase": "AccesoPropiedad",
+   "app": "residentes",
+   "tabla": "residentes_accesopropiedad",
+   "doc": "",
+   "atributos": [
+    {
+     "nombre": "id",
+     "tipo": "PK",
+     "nota": ""
+    },
+    {
+     "nombre": "creado",
+     "tipo": "DateTime",
+     "nota": ""
+    }
+   ],
+   "metodos": [],
+   "asociaciones": [
+    {
+     "campo": "usuario",
+     "destino": "User",
+     "destino_app": "auth",
+     "uno_a_uno": false,
+     "opcional": false
+    },
+    {
+     "campo": "propiedad_horizontal",
+     "destino": "PropiedadHorizontal",
+     "destino_app": "residentes",
+     "uno_a_uno": false,
+     "opcional": false
+    }
+   ]
+  },
+  {
+   "clase": "PerfilUsuario",
+   "app": "usuarios",
+   "tabla": "usuarios_perfilusuario",
+   "doc": "Extiende al User de Django con el rol del sistema y, opcionalmente, la",
+   "atributos": [
+    {
+     "nombre": "id",
+     "tipo": "PK",
+     "nota": ""
+    },
+    {
+     "nombre": "rol",
+     "tipo": "Choice",
+     "nota": ""
+    },
+    {
+     "nombre": "creado",
+     "tipo": "DateTime",
+     "nota": ""
+    }
+   ],
+   "metodos": [],
+   "asociaciones": [
+    {
+     "campo": "user",
+     "destino": "User",
+     "destino_app": "auth",
+     "uno_a_uno": true,
+     "opcional": false
+    },
+    {
+     "campo": "persona",
+     "destino": "Persona",
+     "destino_app": "residentes",
+     "uno_a_uno": true,
+     "opcional": true
+    }
+   ]
+  },
+  {
+   "clase": "ZonaComun",
+   "app": "reservas",
+   "tabla": "reservas_zonacomun",
+   "doc": "Espacio compartido que se puede reservar: salón social, piscina, cancha...",
+   "atributos": [
+    {
+     "nombre": "id_zona",
+     "tipo": "PK",
+     "nota": ""
+    },
+    {
+     "nombre": "nombre",
+     "tipo": "String(100)",
+     "nota": ""
+    },
+    {
+     "nombre": "descripcion",
+     "tipo": "String(255)",
+     "nota": " ?"
+    },
+    {
+     "nombre": "capacidad",
+     "tipo": "Integer",
+     "nota": ""
+    },
+    {
+     "nombre": "costo_reserva",
+     "tipo": "Integer",
+     "nota": ""
+    },
+    {
+     "nombre": "estado",
+     "tipo": "Choice",
+     "nota": ""
+    }
+   ],
+   "metodos": [
+    {
+     "firma": "clean()",
+     "derivado": false
+    },
+    {
+     "firma": "save()",
+     "derivado": false
+    }
+   ],
+   "asociaciones": [
+    {
+     "campo": "propiedad_horizontal",
+     "destino": "PropiedadHorizontal",
+     "destino_app": "residentes",
+     "uno_a_uno": false,
+     "opcional": false
+    }
+   ]
+  },
+  {
+   "clase": "Reserva",
+   "app": "reservas",
+   "tabla": "reservas_reserva",
+   "doc": "Uso de una zona común por una residencia, en una fecha y franja horaria.",
+   "atributos": [
+    {
+     "nombre": "id_reserva",
+     "tipo": "PK",
+     "nota": ""
+    },
+    {
+     "nombre": "fecha",
+     "tipo": "Date",
+     "nota": ""
+    },
+    {
+     "nombre": "hora_inicio",
+     "tipo": "Time",
+     "nota": ""
+    },
+    {
+     "nombre": "hora_fin",
+     "tipo": "Time",
+     "nota": ""
+    },
+    {
+     "nombre": "observaciones",
+     "tipo": "String(255)",
+     "nota": " ?"
+    },
+    {
+     "nombre": "estado",
+     "tipo": "Choice",
+     "nota": ""
+    },
+    {
+     "nombre": "comprobante",
+     "tipo": "Archivo",
+     "nota": " ?"
+    },
+    {
+     "nombre": "valor_a_pagar",
+     "tipo": "Integer",
+     "nota": ""
+    },
+    {
+     "nombre": "estado_pago",
+     "tipo": "Choice",
+     "nota": ""
+    },
+    {
+     "nombre": "motivo_rechazo",
+     "tipo": "Text",
+     "nota": " ?"
+    },
+    {
+     "nombre": "fecha_verificacion",
+     "tipo": "DateTime",
+     "nota": " ?"
+    },
+    {
+     "nombre": "creada",
+     "tipo": "DateTime",
+     "nota": ""
+    }
+   ],
+   "metodos": [
+    {
+     "firma": "esta_cancelada «propiedad»",
+     "derivado": true
+    },
+    {
+     "firma": "hay_cruce(zona, fecha, hora_inicio, hora_fin, excluir_pk) «estático»",
+     "derivado": false
+    },
+    {
+     "firma": "clean()",
+     "derivado": false
+    },
+    {
+     "firma": "save()",
+     "derivado": false
+    }
+   ],
+   "asociaciones": [
+    {
+     "campo": "zona",
+     "destino": "ZonaComun",
+     "destino_app": "reservas",
+     "uno_a_uno": false,
+     "opcional": false
+    },
+    {
+     "campo": "residencia",
+     "destino": "Residencia",
+     "destino_app": "residentes",
+     "uno_a_uno": false,
+     "opcional": false
+    },
+    {
+     "campo": "verificado_por",
+     "destino": "User",
+     "destino_app": "auth",
+     "uno_a_uno": false,
+     "opcional": true
+    }
+   ]
+  },
+  {
+   "clase": "Pqr",
+   "app": "pqrs",
+   "tabla": "pqrs_pqr",
+   "doc": "",
+   "atributos": [
+    {
+     "nombre": "id_pqr",
+     "tipo": "PK",
+     "nota": ""
+    },
+    {
+     "nombre": "tipo",
+     "tipo": "Choice",
+     "nota": ""
+    },
+    {
+     "nombre": "asunto",
+     "tipo": "String(160)",
+     "nota": ""
+    },
+    {
+     "nombre": "descripcion",
+     "tipo": "Text",
+     "nota": ""
+    },
+    {
+     "nombre": "respuesta",
+     "tipo": "Text",
+     "nota": " ?"
+    },
+    {
+     "nombre": "estado",
+     "tipo": "Choice",
+     "nota": ""
+    },
+    {
+     "nombre": "fecha_creacion",
+     "tipo": "DateTime",
+     "nota": ""
+    },
+    {
+     "nombre": "fecha_actualizacion",
+     "tipo": "DateTime",
+     "nota": ""
+    }
+   ],
+   "metodos": [],
+   "asociaciones": [
+    {
+     "campo": "residencia",
+     "destino": "Residencia",
+     "destino_app": "residentes",
+     "uno_a_uno": false,
+     "opcional": false
+    }
+   ]
+  },
+  {
+   "clase": "CuentaCobro",
+   "app": "financiera",
+   "tabla": "financiera_cuentacobro",
+   "doc": "",
+   "atributos": [
+    {
+     "nombre": "id_cuenta",
+     "tipo": "PK",
+     "nota": ""
+    },
+    {
+     "nombre": "concepto",
+     "tipo": "String(200)",
+     "nota": ""
+    },
+    {
+     "nombre": "valor",
+     "tipo": "Decimal",
+     "nota": ""
+    },
+    {
+     "nombre": "valor_pagado",
+     "tipo": "Decimal",
+     "nota": ""
+    },
+    {
+     "nombre": "fecha_vencimiento",
+     "tipo": "Date",
+     "nota": ""
+    },
+    {
+     "nombre": "estado",
+     "tipo": "Choice",
+     "nota": ""
+    },
+    {
+     "nombre": "activo",
+     "tipo": "Boolean",
+     "nota": ""
+    },
+    {
+     "nombre": "fecha_creacion",
+     "tipo": "DateTime",
+     "nota": ""
+    },
+    {
+     "nombre": "fecha_actualizacion",
+     "tipo": "DateTime",
+     "nota": ""
+    }
+   ],
+   "metodos": [
+    {
+     "firma": "saldo_pendiente «propiedad»",
+     "derivado": true
+    },
+    {
+     "firma": "clean()",
+     "derivado": false
+    },
+    {
+     "firma": "save()",
+     "derivado": false
+    }
+   ],
+   "asociaciones": [
+    {
+     "campo": "residencia",
+     "destino": "Residencia",
+     "destino_app": "residentes",
+     "uno_a_uno": false,
+     "opcional": false
+    }
+   ]
+  },
+  {
+   "clase": "Pago",
+   "app": "financiera",
+   "tabla": "financiera_pago",
+   "doc": "",
+   "atributos": [
+    {
+     "nombre": "id_pago",
+     "tipo": "PK",
+     "nota": ""
+    },
+    {
+     "nombre": "valor_pagado",
+     "tipo": "Decimal",
+     "nota": ""
+    },
+    {
+     "nombre": "metodo_pago",
+     "tipo": "Choice",
+     "nota": ""
+    },
+    {
+     "nombre": "referencia",
+     "tipo": "String(100)",
+     "nota": " ?"
+    },
+    {
+     "nombre": "fecha_pago",
+     "tipo": "DateTime",
+     "nota": ""
+    }
+   ],
+   "metodos": [
+    {
+     "firma": "clean()",
+     "derivado": false
+    },
+    {
+     "firma": "save()",
+     "derivado": false
+    },
+    {
+     "firma": "delete()",
+     "derivado": false
+    }
+   ],
+   "asociaciones": [
+    {
+     "campo": "cuenta",
+     "destino": "CuentaCobro",
+     "destino_app": "financiera",
+     "uno_a_uno": false,
+     "opcional": false
+    },
+    {
+     "campo": "registrado_por",
+     "destino": "User",
+     "destino_app": "auth",
+     "uno_a_uno": false,
+     "opcional": true
+    }
+   ]
+  },
+  {
+   "clase": "ReportePago",
+   "app": "financiera",
+   "tabla": "financiera_reportepago",
+   "doc": "",
+   "atributos": [
+    {
+     "nombre": "id",
+     "tipo": "PK",
+     "nota": ""
+    },
+    {
+     "nombre": "valor_reportado",
+     "tipo": "Decimal",
+     "nota": ""
+    },
+    {
+     "nombre": "fecha_pago",
+     "tipo": "Date",
+     "nota": ""
+    },
+    {
+     "nombre": "metodo_pago",
+     "tipo": "Choice",
+     "nota": ""
+    },
+    {
+     "nombre": "referencia",
+     "tipo": "String(100)",
+     "nota": " ?"
+    },
+    {
+     "nombre": "comprobante",
+     "tipo": "Archivo",
+     "nota": ""
+    },
+    {
+     "nombre": "estado",
+     "tipo": "Choice",
+     "nota": ""
+    },
+    {
+     "nombre": "motivo_rechazo",
+     "tipo": "Text",
+     "nota": " ?"
+    },
+    {
+     "nombre": "fecha_revision",
+     "tipo": "DateTime",
+     "nota": " ?"
+    },
+    {
+     "nombre": "creado",
+     "tipo": "DateTime",
+     "nota": ""
+    }
+   ],
+   "metodos": [
+    {
+     "firma": "clean()",
+     "derivado": false
+    }
+   ],
+   "asociaciones": [
+    {
+     "campo": "cuenta",
+     "destino": "CuentaCobro",
+     "destino_app": "financiera",
+     "uno_a_uno": false,
+     "opcional": false
+    },
+    {
+     "campo": "revisado_por",
+     "destino": "User",
+     "destino_app": "auth",
+     "uno_a_uno": false,
+     "opcional": true
+    }
+   ]
+  },
+  {
+   "clase": "Multa",
+   "app": "financiera",
+   "tabla": "financiera_multa",
+   "doc": "",
+   "atributos": [
+    {
+     "nombre": "id",
+     "tipo": "PK",
+     "nota": ""
+    },
+    {
+     "nombre": "concepto",
+     "tipo": "String(200)",
+     "nota": ""
+    },
+    {
+     "nombre": "valor",
+     "tipo": "Decimal",
+     "nota": ""
+    },
+    {
+     "nombre": "fecha",
+     "tipo": "Date",
+     "nota": ""
+    },
+    {
+     "nombre": "estado",
+     "tipo": "Choice",
+     "nota": ""
+    }
+   ],
+   "metodos": [
+    {
+     "firma": "clean()",
+     "derivado": false
+    },
+    {
+     "firma": "save()",
+     "derivado": false
+    }
+   ],
+   "asociaciones": [
+    {
+     "campo": "residencia",
+     "destino": "Residencia",
+     "destino_app": "residentes",
+     "uno_a_uno": false,
+     "opcional": false
+    }
+   ]
+  },
+  {
+   "clase": "ConvenioPago",
+   "app": "financiera",
+   "tabla": "financiera_conveniopago",
+   "doc": "",
+   "atributos": [
+    {
+     "nombre": "id",
+     "tipo": "PK",
+     "nota": ""
+    },
+    {
+     "nombre": "cuotas",
+     "tipo": "Integer",
+     "nota": ""
+    },
+    {
+     "nombre": "valor_cuota",
+     "tipo": "Decimal",
+     "nota": ""
+    },
+    {
+     "nombre": "estado",
+     "tipo": "Choice",
+     "nota": ""
+    }
+   ],
+   "metodos": [
+    {
+     "firma": "valor_total «propiedad»",
+     "derivado": true
+    },
+    {
+     "firma": "clean()",
+     "derivado": false
+    },
+    {
+     "firma": "save()",
+     "derivado": false
+    }
+   ],
+   "asociaciones": [
+    {
+     "campo": "cuenta",
+     "destino": "CuentaCobro",
+     "destino_app": "financiera",
+     "uno_a_uno": false,
+     "opcional": false
+    }
+   ]
+  },
+  {
+   "clase": "Comunicado",
+   "app": "comunicaciones",
+   "tabla": "comunicaciones_comunicado",
+   "doc": "",
+   "atributos": [
+    {
+     "nombre": "id_comunicado",
+     "tipo": "PK",
+     "nota": ""
+    },
+    {
+     "nombre": "titulo",
+     "tipo": "String(200)",
+     "nota": ""
+    },
+    {
+     "nombre": "contenido",
+     "tipo": "Text",
+     "nota": ""
+    },
+    {
+     "nombre": "tipo",
+     "tipo": "Choice",
+     "nota": ""
+    },
+    {
+     "nombre": "fecha_evento",
+     "tipo": "DateTime",
+     "nota": " ?"
+    },
+    {
+     "nombre": "vigencia_hasta",
+     "tipo": "Date",
+     "nota": " ?"
+    },
+    {
+     "nombre": "dirigido_a",
+     "tipo": "Choice",
+     "nota": ""
+    },
+    {
+     "nombre": "estado",
+     "tipo": "Choice",
+     "nota": ""
+    },
+    {
+     "nombre": "fecha_publicacion",
+     "tipo": "DateTime",
+     "nota": ""
+    },
+    {
+     "nombre": "fecha_actualizacion",
+     "tipo": "DateTime",
+     "nota": ""
+    }
+   ],
+   "metodos": [
+    {
+     "firma": "clean()",
+     "derivado": false
+    },
+    {
+     "firma": "save()",
+     "derivado": false
+    }
+   ],
+   "asociaciones": [
+    {
+     "campo": "autor",
+     "destino": "User",
+     "destino_app": "auth",
+     "uno_a_uno": false,
+     "opcional": false
+    },
+    {
+     "campo": "propiedad_horizontal",
+     "destino": "PropiedadHorizontal",
+     "destino_app": "residentes",
+     "uno_a_uno": false,
+     "opcional": false
+    }
+   ]
+  },
+  {
+   "clase": "Documento",
+   "app": "documental",
+   "tabla": "documental_documento",
+   "doc": "",
+   "atributos": [
+    {
+     "nombre": "id_documento",
+     "tipo": "PK",
+     "nota": ""
+    },
+    {
+     "nombre": "titulo",
+     "tipo": "String(200)",
+     "nota": ""
+    },
+    {
+     "nombre": "tipo",
+     "tipo": "Choice",
+     "nota": ""
+    },
+    {
+     "nombre": "url_archivo",
+     "tipo": "String(500)",
+     "nota": " ?"
+    },
+    {
+     "nombre": "archivo",
+     "tipo": "Archivo",
+     "nota": " ?"
+    },
+    {
+     "nombre": "descripcion",
+     "tipo": "Text",
+     "nota": " ?"
+    },
+    {
+     "nombre": "fecha_subida",
+     "tipo": "DateTime",
+     "nota": ""
+    }
+   ],
+   "metodos": [
+    {
+     "firma": "clean()",
+     "derivado": false
+    },
+    {
+     "firma": "save()",
+     "derivado": false
+    }
+   ],
+   "asociaciones": [
+    {
+     "campo": "responsable",
+     "destino": "User",
+     "destino_app": "auth",
+     "uno_a_uno": false,
+     "opcional": false
+    },
+    {
+     "campo": "propiedad_horizontal",
+     "destino": "PropiedadHorizontal",
+     "destino_app": "residentes",
+     "uno_a_uno": false,
+     "opcional": false
+    }
+   ]
+  },
+  {
+   "clase": "Vigilante",
+   "app": "seguridad",
+   "tabla": "seguridad_vigilante",
+   "doc": "",
+   "atributos": [
+    {
+     "nombre": "id_vigilante",
+     "tipo": "PK",
+     "nota": ""
+    },
+    {
+     "nombre": "nombre",
+     "tipo": "String(150)",
+     "nota": ""
+    },
+    {
+     "nombre": "documento",
+     "tipo": "String(30)",
+     "nota": ""
+    },
+    {
+     "nombre": "telefono",
+     "tipo": "String(20)",
+     "nota": " ?"
+    },
+    {
+     "nombre": "turno",
+     "tipo": "Choice",
+     "nota": ""
+    },
+    {
+     "nombre": "estado",
+     "tipo": "Choice",
+     "nota": ""
+    },
+    {
+     "nombre": "fecha_creacion",
+     "tipo": "DateTime",
+     "nota": ""
+    }
+   ],
+   "metodos": [
+    {
+     "firma": "clean()",
+     "derivado": false
+    },
+    {
+     "firma": "save()",
+     "derivado": false
+    }
+   ],
+   "asociaciones": [
+    {
+     "campo": "propiedad_horizontal",
+     "destino": "PropiedadHorizontal",
+     "destino_app": "residentes",
+     "uno_a_uno": false,
+     "opcional": false
+    }
+   ]
+  },
+  {
+   "clase": "Visitante",
+   "app": "seguridad",
+   "tabla": "seguridad_visitante",
+   "doc": "",
+   "atributos": [
+    {
+     "nombre": "id_visita",
+     "tipo": "PK",
+     "nota": ""
+    },
+    {
+     "nombre": "nombre",
+     "tipo": "String(150)",
+     "nota": ""
+    },
+    {
+     "nombre": "documento",
+     "tipo": "String(30)",
+     "nota": ""
+    },
+    {
+     "nombre": "origen",
+     "tipo": "Choice",
+     "nota": ""
+    },
+    {
+     "nombre": "motivo",
+     "tipo": "String(200)",
+     "nota": " ?"
+    },
+    {
+     "nombre": "placa_vehiculo",
+     "tipo": "String(20)",
+     "nota": " ?"
+    },
+    {
+     "nombre": "fecha",
+     "tipo": "Date",
+     "nota": ""
+    },
+    {
+     "nombre": "hora_ingreso",
+     "tipo": "DateTime",
+     "nota": ""
+    },
+    {
+     "nombre": "hora_salida",
+     "tipo": "DateTime",
+     "nota": " ?"
+    },
+    {
+     "nombre": "estado",
+     "tipo": "Choice",
+     "nota": ""
+    }
+   ],
+   "metodos": [
+    {
+     "firma": "clean()",
+     "derivado": false
+    },
+    {
+     "firma": "save()",
+     "derivado": false
+    }
+   ],
+   "asociaciones": [
+    {
+     "campo": "residencia",
+     "destino": "Residencia",
+     "destino_app": "residentes",
+     "uno_a_uno": false,
+     "opcional": false
+    },
+    {
+     "campo": "vigilante",
+     "destino": "Vigilante",
+     "destino_app": "seguridad",
+     "uno_a_uno": false,
+     "opcional": true
+    },
+    {
+     "campo": "registrado_por",
+     "destino": "User",
+     "destino_app": "auth",
+     "uno_a_uno": false,
+     "opcional": true
+    }
+   ]
+  },
+  {
+   "clase": "PoliticaVisitas",
+   "app": "seguridad",
+   "tabla": "seguridad_politicavisitas",
+   "doc": "",
+   "atributos": [
+    {
+     "nombre": "id",
+     "tipo": "PK",
+     "nota": ""
+    },
+    {
+     "nombre": "hora_inicio_generacion",
+     "tipo": "Time",
+     "nota": ""
+    },
+    {
+     "nombre": "hora_fin_generacion",
+     "tipo": "Time",
+     "nota": ""
+    },
+    {
+     "nombre": "max_qr_activos_por_unidad",
+     "tipo": "Integer",
+     "nota": ""
+    },
+    {
+     "nombre": "antelacion_maxima_horas",
+     "tipo": "Integer",
+     "nota": ""
+    },
+    {
+     "nombre": "duracion_maxima_horas",
+     "tipo": "Integer",
+     "nota": ""
+    }
+   ],
+   "metodos": [
+    {
+     "firma": "clean()",
+     "derivado": false
+    },
+    {
+     "firma": "save()",
+     "derivado": false
+    }
+   ],
+   "asociaciones": [
+    {
+     "campo": "propiedad_horizontal",
+     "destino": "PropiedadHorizontal",
+     "destino_app": "residentes",
+     "uno_a_uno": true,
+     "opcional": false
+    }
+   ]
+  },
+  {
+   "clase": "AutorizacionVisita",
+   "app": "seguridad",
+   "tabla": "seguridad_autorizacionvisita",
+   "doc": "",
+   "atributos": [
+    {
+     "nombre": "id",
+     "tipo": "PK",
+     "nota": ""
+    },
+    {
+     "nombre": "nombre_visitante",
+     "tipo": "String(150)",
+     "nota": ""
+    },
+    {
+     "nombre": "documento",
+     "tipo": "String(30)",
+     "nota": ""
+    },
+    {
+     "nombre": "placa",
+     "tipo": "String(20)",
+     "nota": " ?"
+    },
+    {
+     "nombre": "valido_desde",
+     "tipo": "DateTime",
+     "nota": ""
+    },
+    {
+     "nombre": "valido_hasta",
+     "tipo": "DateTime",
+     "nota": ""
+    },
+    {
+     "nombre": "token",
+     "tipo": "String(128)",
+     "nota": " {unique}"
+    },
+    {
+     "nombre": "estado",
+     "tipo": "Choice",
+     "nota": ""
+    },
+    {
+     "nombre": "creada",
+     "tipo": "DateTime",
+     "nota": ""
+    }
+   ],
+   "metodos": [
+    {
+     "firma": "clean()",
+     "derivado": false
+    },
+    {
+     "firma": "save()",
+     "derivado": false
+    }
+   ],
+   "asociaciones": [
+    {
+     "campo": "residencia",
+     "destino": "Residencia",
+     "destino_app": "residentes",
+     "uno_a_uno": false,
+     "opcional": false
+    },
+    {
+     "campo": "creada_por",
+     "destino": "User",
+     "destino_app": "auth",
+     "uno_a_uno": false,
+     "opcional": true
+    },
+    {
+     "campo": "visita",
+     "destino": "Visitante",
+     "destino_app": "seguridad",
+     "uno_a_uno": false,
+     "opcional": true
+    }
+   ]
+  },
+  {
+   "clase": "IntentoValidacionQR",
+   "app": "seguridad",
+   "tabla": "seguridad_intentovalidacionqr",
+   "doc": "",
+   "atributos": [
+    {
+     "nombre": "id",
+     "tipo": "PK",
+     "nota": ""
+    },
+    {
+     "nombre": "huella_token",
+     "tipo": "String(64)",
+     "nota": ""
+    },
+    {
+     "nombre": "resultado",
+     "tipo": "Choice",
+     "nota": ""
+    },
+    {
+     "nombre": "tipo",
+     "tipo": "Choice",
+     "nota": ""
+    },
+    {
+     "nombre": "fecha",
+     "tipo": "DateTime",
+     "nota": ""
+    }
+   ],
+   "metodos": [],
+   "asociaciones": [
+    {
+     "campo": "propiedad_horizontal",
+     "destino": "PropiedadHorizontal",
+     "destino_app": "residentes",
+     "uno_a_uno": false,
+     "opcional": false
+    },
+    {
+     "campo": "autorizacion",
+     "destino": "AutorizacionVisita",
+     "destino_app": "seguridad",
+     "uno_a_uno": false,
+     "opcional": true
+    },
+    {
+     "campo": "usuario",
+     "destino": "User",
+     "destino_app": "auth",
+     "uno_a_uno": false,
+     "opcional": true
+    }
+   ]
+  },
+  {
+   "clase": "Camara",
+   "app": "seguridad",
+   "tabla": "seguridad_camara",
+   "doc": "",
+   "atributos": [
+    {
+     "nombre": "id",
+     "tipo": "PK",
+     "nota": ""
+    },
+    {
+     "nombre": "ubicacion",
+     "tipo": "String(150)",
+     "nota": ""
+    },
+    {
+     "nombre": "estado",
+     "tipo": "Choice",
+     "nota": ""
+    }
+   ],
+   "metodos": [
+    {
+     "firma": "clean()",
+     "derivado": false
+    },
+    {
+     "firma": "save()",
+     "derivado": false
+    }
+   ],
+   "asociaciones": [
+    {
+     "campo": "zona",
+     "destino": "ZonaComun",
+     "destino_app": "reservas",
+     "uno_a_uno": false,
+     "opcional": false
+    }
+   ]
+  },
+  {
+   "clase": "Vehiculo",
+   "app": "seguridad",
+   "tabla": "seguridad_vehiculo",
+   "doc": "",
+   "atributos": [
+    {
+     "nombre": "id",
+     "tipo": "PK",
+     "nota": ""
+    },
+    {
+     "nombre": "placa",
+     "tipo": "String(6)",
+     "nota": " {unique}"
+    },
+    {
+     "nombre": "tipo",
+     "tipo": "Choice",
+     "nota": ""
+    }
+   ],
+   "metodos": [
+    {
+     "firma": "clean()",
+     "derivado": false
+    },
+    {
+     "firma": "save()",
+     "derivado": false
+    }
+   ],
+   "asociaciones": [
+    {
+     "campo": "residencia",
+     "destino": "Residencia",
+     "destino_app": "residentes",
+     "uno_a_uno": false,
+     "opcional": false
+    }
+   ]
+  },
+  {
+   "clase": "ItemInventario",
+   "app": "inventario",
+   "tabla": "inventario_iteminventario",
+   "doc": "",
+   "atributos": [
+    {
+     "nombre": "id_item",
+     "tipo": "PK",
+     "nota": ""
+    },
+    {
+     "nombre": "nombre",
+     "tipo": "String(150)",
+     "nota": ""
+    },
+    {
+     "nombre": "categoria",
+     "tipo": "String(100)",
+     "nota": ""
+    },
+    {
+     "nombre": "cantidad",
+     "tipo": "Integer",
+     "nota": ""
+    },
+    {
+     "nombre": "cantidad_minima",
+     "tipo": "Integer",
+     "nota": ""
+    },
+    {
+     "nombre": "ubicacion",
+     "tipo": "String(200)",
+     "nota": " ?"
+    },
+    {
+     "nombre": "estado",
+     "tipo": "Choice",
+     "nota": ""
+    },
+    {
+     "nombre": "fecha_creacion",
+     "tipo": "DateTime",
+     "nota": ""
+    }
+   ],
+   "metodos": [
+    {
+     "firma": "clean()",
+     "derivado": false
+    },
+    {
+     "firma": "save()",
+     "derivado": false
+    }
+   ],
+   "asociaciones": [
+    {
+     "campo": "propiedad_horizontal",
+     "destino": "PropiedadHorizontal",
+     "destino_app": "residentes",
+     "uno_a_uno": false,
+     "opcional": false
+    }
+   ]
+  },
+  {
+   "clase": "Proveedor",
+   "app": "proveedores",
+   "tabla": "proveedores_proveedor",
+   "doc": "",
+   "atributos": [
+    {
+     "nombre": "id_proveedor",
+     "tipo": "PK",
+     "nota": ""
+    },
+    {
+     "nombre": "nombre",
+     "tipo": "String(150)",
+     "nota": ""
+    },
+    {
+     "nombre": "nit",
+     "tipo": "String(30)",
+     "nota": ""
+    },
+    {
+     "nombre": "servicio",
+     "tipo": "String(150)",
+     "nota": ""
+    },
+    {
+     "nombre": "telefono",
+     "tipo": "String(20)",
+     "nota": " ?"
+    },
+    {
+     "nombre": "estado",
+     "tipo": "Choice",
+     "nota": ""
+    },
+    {
+     "nombre": "fecha_creacion",
+     "tipo": "DateTime",
+     "nota": ""
+    }
+   ],
+   "metodos": [
+    {
+     "firma": "clean()",
+     "derivado": false
+    },
+    {
+     "firma": "save()",
+     "derivado": false
+    }
+   ],
+   "asociaciones": [
+    {
+     "campo": "propiedad_horizontal",
+     "destino": "PropiedadHorizontal",
+     "destino_app": "residentes",
+     "uno_a_uno": false,
+     "opcional": false
+    }
+   ]
+  },
+  {
+   "clase": "ParametroConfiguracion",
+   "app": "configuracion",
+   "tabla": "configuracion_parametroconfiguracion",
+   "doc": "",
+   "atributos": [
+    {
+     "nombre": "id",
+     "tipo": "PK",
+     "nota": ""
+    },
+    {
+     "nombre": "clave",
+     "tipo": "String(100)",
+     "nota": ""
+    },
+    {
+     "nombre": "valor",
+     "tipo": "Text",
+     "nota": ""
+    },
+    {
+     "nombre": "descripcion",
+     "tipo": "Text",
+     "nota": " ?"
+    },
+    {
+     "nombre": "fecha_actualizacion",
+     "tipo": "DateTime",
+     "nota": ""
+    }
+   ],
+   "metodos": [
+    {
+     "firma": "clean()",
+     "derivado": false
+    },
+    {
+     "firma": "save()",
+     "derivado": false
+    }
+   ],
+   "asociaciones": [
+    {
+     "campo": "propiedad_horizontal",
+     "destino": "PropiedadHorizontal",
+     "destino_app": "residentes",
+     "uno_a_uno": false,
+     "opcional": false
+    }
+   ]
+  },
+  {
+   "clase": "AuditEvent",
+   "app": "auditoria",
+   "tabla": "auditoria_auditevent",
+   "doc": "",
+   "atributos": [
+    {
+     "nombre": "id",
+     "tipo": "PK",
+     "nota": ""
+    },
+    {
+     "nombre": "method",
+     "tipo": "String(8)",
+     "nota": ""
+    },
+    {
+     "nombre": "path",
+     "tipo": "String(500)",
+     "nota": ""
+    },
+    {
+     "nombre": "status_code",
+     "tipo": "Integer",
+     "nota": ""
+    },
+    {
+     "nombre": "created_at",
+     "tipo": "DateTime",
+     "nota": ""
+    }
+   ],
+   "metodos": [],
+   "asociaciones": [
+    {
+     "campo": "actor",
+     "destino": "User",
+     "destino_app": "auth",
+     "uno_a_uno": false,
+     "opcional": true
+    }
+   ]
+  },
+  {
+   "clase": "Notificacion",
+   "app": "notificaciones",
+   "tabla": "notificaciones_notificacion",
+   "doc": "",
+   "atributos": [
+    {
+     "nombre": "id",
+     "tipo": "PK",
+     "nota": ""
+    },
+    {
+     "nombre": "tipo",
+     "tipo": "Choice",
+     "nota": ""
+    },
+    {
+     "nombre": "mensaje",
+     "tipo": "Text",
+     "nota": ""
+    },
+    {
+     "nombre": "enlace",
+     "tipo": "String(500)",
+     "nota": " ?"
+    },
+    {
+     "nombre": "leida",
+     "tipo": "Boolean",
+     "nota": ""
+    },
+    {
+     "nombre": "fecha",
+     "tipo": "DateTime",
+     "nota": ""
+    }
+   ],
+   "metodos": [],
+   "asociaciones": [
+    {
+     "campo": "usuario",
+     "destino": "User",
+     "destino_app": "auth",
+     "uno_a_uno": false,
+     "opcional": false
+    },
+    {
+     "campo": "propiedad_horizontal",
+     "destino": "PropiedadHorizontal",
+     "destino_app": "residentes",
+     "uno_a_uno": false,
+     "opcional": false
+    }
+   ]
+  },
+  {
+   "clase": "CorreccionCuentaCobro",
+   "app": "financiera",
+   "tabla": "financiera_correccioncuentacobro",
+   "doc": "Rastro inmutable de cada edición o anulación de una cuenta de cobro.",
+   "atributos": [
+    {
+     "nombre": "id_correccion",
+     "tipo": "PK",
+     "nota": ""
+    },
+    {
+     "nombre": "accion",
+     "tipo": "Choice",
+     "nota": ""
+    },
+    {
+     "nombre": "observacion",
+     "tipo": "Text",
+     "nota": ""
+    },
+    {
+     "nombre": "datos_anteriores",
+     "tipo": "JSON",
+     "nota": ""
+    },
+    {
+     "nombre": "datos_nuevos",
+     "tipo": "JSON",
+     "nota": ""
+    },
+    {
+     "nombre": "fecha",
+     "tipo": "DateTime",
+     "nota": ""
+    }
+   ],
+   "metodos": [],
+   "asociaciones": [
+    {
+     "campo": "cuenta",
+     "destino": "CuentaCobro",
+     "destino_app": "financiera",
+     "uno_a_uno": false,
+     "opcional": false
+    },
+    {
+     "campo": "realizado_por",
+     "destino": "User",
+     "destino_app": "auth",
+     "uno_a_uno": false,
+     "opcional": true
+    }
+   ]
+  },
+  {
+   "clase": "MovimientoInventario",
+   "app": "inventario",
+   "tabla": "inventario_movimientoinventario",
+   "doc": "Registro inmutable de cada salida, retorno, ingreso o ajuste de un ítem.",
+   "atributos": [
+    {
+     "nombre": "id_movimiento",
+     "tipo": "PK",
+     "nota": ""
+    },
+    {
+     "nombre": "tipo",
+     "tipo": "Choice",
+     "nota": ""
+    },
+    {
+     "nombre": "cantidad",
+     "tipo": "Integer",
+     "nota": ""
+    },
+    {
+     "nombre": "cantidad_antes",
+     "tipo": "Integer",
+     "nota": ""
+    },
+    {
+     "nombre": "cantidad_despues",
+     "tipo": "Integer",
+     "nota": ""
+    },
+    {
+     "nombre": "ubicacion_origen",
+     "tipo": "String(200)",
+     "nota": " ?"
+    },
+    {
+     "nombre": "ubicacion_destino",
+     "tipo": "String(200)",
+     "nota": " ?"
+    },
+    {
+     "nombre": "motivo",
+     "tipo": "String(200)",
+     "nota": ""
+    },
+    {
+     "nombre": "responsable",
+     "tipo": "String(150)",
+     "nota": " ?"
+    },
+    {
+     "nombre": "observaciones",
+     "tipo": "Text",
+     "nota": " ?"
+    },
+    {
+     "nombre": "fecha",
+     "tipo": "DateTime",
+     "nota": ""
+    },
+    {
+     "nombre": "documento_firmado",
+     "tipo": "Archivo",
+     "nota": " ?"
+    },
+    {
+     "nombre": "documento_cargado",
+     "tipo": "DateTime",
+     "nota": " ?"
+    }
+   ],
+   "metodos": [
+    {
+     "firma": "numero_documento «propiedad»",
+     "derivado": true
+    },
+    {
+     "firma": "titulo_documento «propiedad»",
+     "derivado": true
+    },
+    {
+     "firma": "firmas «propiedad»",
+     "derivado": true
+    },
+    {
+     "firma": "cantidad_retornada «propiedad»",
+     "derivado": true
+    },
+    {
+     "firma": "cantidad_pendiente «propiedad»",
+     "derivado": true
+    }
+   ],
+   "asociaciones": [
+    {
+     "campo": "item",
+     "destino": "ItemInventario",
+     "destino_app": "inventario",
+     "uno_a_uno": false,
+     "opcional": false
+    },
+    {
+     "campo": "salida_relacionada",
+     "destino": "MovimientoInventario",
+     "destino_app": "inventario",
+     "uno_a_uno": false,
+     "opcional": true
+    },
+    {
+     "campo": "registrado_por",
+     "destino": "User",
+     "destino_app": "auth",
+     "uno_a_uno": false,
+     "opcional": true
+    }
+   ]
+  }
+ ],
+ "externas": {
+  "User": "auth"
+ },
+ "modulos": [
+  {
+   "grupo": "Estructura",
+   "archivo": "clases_estructura.png",
+   "clases": [
+    "AccesoPropiedad",
+    "PerfilUsuario",
+    "Persona",
+    "PropiedadHorizontal",
+    "Residencia",
+    "UnidadResidencial"
+   ]
+  },
+  {
+   "grupo": "Reservas",
+   "archivo": "clases_reservas.png",
+   "clases": [
+    "Reserva",
+    "ZonaComun"
+   ]
+  },
+  {
+   "grupo": "Atención",
+   "archivo": "clases_atencion.png",
+   "clases": [
+    "Comunicado",
+    "Documento",
+    "Pqr"
+   ]
+  },
+  {
+   "grupo": "Finanzas",
+   "archivo": "clases_finanzas.png",
+   "clases": [
+    "ConvenioPago",
+    "CorreccionCuentaCobro",
+    "CuentaCobro",
+    "Multa",
+    "Pago",
+    "ReportePago"
+   ]
+  },
+  {
+   "grupo": "Seguridad",
+   "archivo": "clases_seguridad.png",
+   "clases": [
+    "AutorizacionVisita",
+    "Camara",
+    "IntentoValidacionQR",
+    "PoliticaVisitas",
+    "Vehiculo",
+    "Vigilante",
+    "Visitante"
+   ]
+  },
+  {
+   "grupo": "Operación",
+   "archivo": "clases_operacion.png",
+   "clases": [
+    "ItemInventario",
+    "MovimientoInventario",
+    "ParametroConfiguracion",
+    "Proveedor"
+   ]
+  },
+  {
+   "grupo": "Trazabilidad y avisos",
+   "archivo": "clases_trazabilidad.png",
+   "clases": [
+    "AuditEvent",
+    "Notificacion"
+   ]
+  }
+ ]
+}

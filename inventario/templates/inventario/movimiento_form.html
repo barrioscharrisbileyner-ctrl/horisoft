@@ -1,0 +1,14 @@
+{% extends "residentes/base.html" %}
+{% block titulo %}{{ titulo }}{% endblock %}
+{% block contenido %}
+<h2 class="mb-2">{{ titulo }}</h2>
+<p class="text-muted">{{ info }}</p>
+<form method="post" class="card card-body col-lg-8">
+    {% csrf_token %}
+    {{ form.as_p }}
+    <div class="d-flex gap-2">
+        <button type="submit" class="btn btn-success">{{ accion }}</button>
+        <a class="btn btn-outline-secondary" href="{% url 'inventario:inventario' %}">Cancelar</a>
+    </div>
+</form>
+{% endblock %}

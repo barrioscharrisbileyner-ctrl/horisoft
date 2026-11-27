@@ -1,0 +1,18 @@
+<h2 class="h5">Historial de correcciones</h2>
+<div class="table-responsive">
+  <table class="table table-sm table-striped align-middle">
+    <thead><tr><th>Fecha</th><th>Acción</th><th>Antes</th><th>Después</th><th>Observación</th><th>Realizado por</th></tr></thead>
+    <tbody>
+      {% for c in correcciones %}
+      <tr>
+        <td>{{ c.fecha|date:"d/m/Y H:i" }}</td>
+        <td>{{ c.accion }}</td>
+        <td>{{ c.datos_anteriores.concepto }} · ${{ c.datos_anteriores.valor }} · vence {{ c.datos_anteriores.fecha_vencimiento }}</td>
+        <td>{% if c.accion == 'Anulación' %}Anulada{% else %}{{ c.datos_nuevos.concepto }} · ${{ c.datos_nuevos.valor }} · vence {{ c.datos_nuevos.fecha_vencimiento }}{% endif %}</td>
+        <td>{{ c.observacion }}</td>
+        <td>{{ c.realizado_por|default:"—" }}</td>
+      </tr>
+      {% empty %}<tr><td colspan="6" class="text-muted">Esta cuenta no tiene correcciones.</td></tr>{% endfor %}
+    </tbody>
+  </table>
+</div>

@@ -1,0 +1,32 @@
+{% extends "residentes/base.html" %}
+{% block titulo %}Mis avisos{% endblock %}
+{% block contenido %}
+<h2 class="mb-3">Mis avisos</h2>
+{% if notificaciones %}
+  <div class="list-group mb-3">
+    {% for notificacion in notificaciones %}
+      <article class="list-group-item {% if not notificacion.leida %}list-group-item-light{% endif %}">
+        <div class="d-flex justify-content-between gap-3">
+          <strong>{{ notificacion.tipo }}</strong>
+          <small class="text-muted">{{ notificacion.fecha|date:"d/m/Y H:i" }}</small>
+        </div>
+        <p class="mb-2 mt-1">{{ notificacion.mensaje }}</p>
+        {% if notificacion.leida %}
+          <span class="badge text-bg-secondary">Leída</span>
+          {% if notificacion.enlace %}
+            <a class="btn btn-sm btn-outline-primary" href="{{ notificacion.enlace }}">Abrir</a>
+          {% endif %}
+        {% else %}
+          <form method="post" action="{% url 'notificaciones:leer' notificacion.pk %}" class="d-inline">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-sm btn-outline-primary">Marcar como leída y abrir</button>
+          </form>
+        {% endif %}
+      </article>
+    {% endfor %}
+  </div>
+  {% include "residentes/paginacion.html" %}
+{% else %}
+  <p class="text-muted">No tienes avisos.</p>
+{% endif %}
+{% endblock %}

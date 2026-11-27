@@ -28,7 +28,7 @@ de uso. Las respuestas de listas están paginadas con 20 resultados (`count`,
 | `GET`, `POST` | `/reservas/` | Administrador, Administrativo, Residente, Vigilante | Listar y crear reservas |
 | `GET` | `/reservas/{id}/` | Roles autorizados | Detalle dentro del ámbito del usuario |
 | `POST` | `/reservas/{id}/cancelar/` | Administrador, Administrativo, Residente | Cancelar; residente solo cancela las propias |
-| `GET`, `POST` | `/pqrs/` | Administrador, Residente, Vigilante | Listar y crear PQR |
+| `GET`, `POST` | `/pqrs/` | Administrador, Administrativo, Residente | Listar y crear PQR (el Vigilante no tiene acceso) |
 | `GET` | `/comunicados/` | Administrador, Administrativo, Residente, Vigilante | Comunicados publicados para el rol y copropiedad |
 | `GET` | `/schema/` | Público | Esquema OpenAPI JSON |
 

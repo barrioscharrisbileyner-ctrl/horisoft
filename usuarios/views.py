@@ -6,7 +6,7 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
 
 from comunicaciones.models import Comunicado
-from financiera.models import CuentaCobro
+from financiera.models import CuentaCobro, ReportePago
 from inventario.models import ItemInventario
 from pqrs.models import Pqr
 from reservas.models import Reserva
@@ -84,6 +84,7 @@ def panel_administrativo(request):
     contexto = {
         'cuentas_pendientes': CuentaCobro.objects.filter(
             residencia__unidad__propiedad_horizontal__in=propiedades,
+            activo=True,
             estado__in=[CuentaCobro.ESTADO_PENDIENTE, CuentaCobro.ESTADO_VENCIDA],
             valor_pagado__lt=F('valor'),
         ).count(),
@@ -95,6 +96,15 @@ def panel_administrativo(request):
             zona__propiedad_horizontal__in=propiedades,
             fecha=timezone.localdate(),
         ).exclude(estado=Reserva.ESTADO_CANCELADA).count(),
+        'reservas_por_verificar': Reserva.objects.filter(
+            zona__propiedad_horizontal__in=propiedades,
+            estado_pago=Reserva.PAGO_POR_VERIFICAR,
+            estado=Reserva.ESTADO_PENDIENTE,
+        ).count(),
+        'pagos_por_verificar': ReportePago.objects.filter(
+            cuenta__residencia__unidad__propiedad_horizontal__in=propiedades,
+            estado=ReportePago.ESTADO_POR_VERIFICAR,
+        ).count(),
         'comunicados_recientes': Comunicado.objects.filter(
             propiedad_horizontal__in=propiedades,
             estado=Comunicado.ESTADO_PUBLICADO,

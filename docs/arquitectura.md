@@ -11,6 +11,11 @@
 - **Nginx** sirve de proxy inverso y aplica un límite de solicitudes al login.
   Compose lo enlaza a `127.0.0.1` para que un terminador TLS local y confiable
   sea quien exponga el servicio.
+- **qrcode[pil]** genera en el servidor la imagen PNG de cada código QR de visita;
+  **html5-qrcode** (archivo estático local, sin CDN) lo lee con la cámara.
+- **Almacenamiento privado** (`private_media/`) guarda comprobantes y documentos;
+  solo se descarga mediante vistas autenticadas. `horisoft/file_validation.py`
+  valida extensión, firma real del archivo y tamaño máximo de 5 MB.
 - **Redis** comparte el estado de throttling entre los procesos Gunicorn en
   Compose. Sin `REDIS_URL`, el entorno de desarrollo usa la caché local de
   Django.
@@ -21,14 +26,15 @@
 |---|---|
 | `residentes` | Propiedad horizontal, personas, unidades y residencias |
 | `usuarios` | Perfiles, roles, autenticación y permisos web |
-| `reservas` | Zonas comunes y reservas |
+| `reservas` | Zonas comunes, reservas, comprobantes de pago y disponibilidad JSON |
 | `pqrs` | Solicitudes, quejas, reclamos y sugerencias |
-| `financiera` | Cuentas de cobro, pagos, multas y convenios de pago |
-| `comunicaciones` | Comunicados |
+| `financiera` | Cuentas de cobro (individuales y cobro masivo), correcciones y anulaciones con historial, pagos, reportes de pago con comprobante, multas y convenios de pago |
+| `comunicaciones` | Comunicados por tipo y vigencia, con avisos de emergencia |
+| `notificaciones` | Avisos internos por usuario (pagos, reservas pagadas, emergencias, cuentas corregidas o anuladas) y contador en el menú |
 | `documental` | Documentos y descargas privadas |
-| `seguridad` | Vigilantes, visitantes, cámaras y vehículos |
+| `seguridad` | Vigilantes, visitantes, autorizaciones QR, política de visitas, cámaras y vehículos |
 | Panel Administrativo | Resumen operativo para Administrador y Administrativo |
-| `inventario` | Elementos de inventario |
+| `inventario` | Elementos de inventario, movimientos (salidas, retornos, ingresos y ajustes) y documentos firmados en almacenamiento privado |
 | `proveedores` | Proveedores |
 | `configuracion` | Parámetros de configuración |
 | `api_v1` | Serializadores, endpoints y JWT |
@@ -46,15 +52,40 @@ aplicarlas en una base con datos reales.
    a la interfaz web y JWT a la API.
 3. Las vistas aplican rol y las reglas de acceso del dominio.
 4. Los servicios/modelos validan datos y ejecutan transacciones cuando hay
-   efectos contables o reservas concurrentes.
+   efectos contables o reservas concurrentes. Pagos, reservas y QR usan
+   `select_for_update`; SQLite no aplica ese bloqueo, por lo que las tres pruebas
+   de concurrencia se omiten allí y se ejecutan sobre MySQL con
+   `HORISOFT_TEST_DATABASE=mysql` (perfil `test` de Docker Compose y trabajo
+   `mysql-concurrency` de CI). Se verificaron en MariaDB 10.11; falta repetirlas
+   en MySQL 8.4.
 5. El middleware registra método, ruta, actor y código HTTP para solicitudes
    de escritura, sin guardar el cuerpo de la petición.
+
+## Diagrama de componentes
+
+```mermaid
+flowchart LR
+    Browser[Navegador web] -->|Sesión + CSRF| Nginx
+    Android[App Android] -->|HTTPS + JWT| Nginx
+    Nginx --> Gunicorn[Gunicorn / WSGI]
+    Gunicorn --> Django[Django: vistas, permisos y reglas]
+    Android -->|API v1| DRF[DRF + SimpleJWT]
+    DRF --> Django
+    Django --> ORM[Django ORM]
+    ORM --> MySQL[(MySQL)]
+    Django --> PrivateMedia[Almacenamiento privado: comprobantes y documentos]
+    Django --> QR[qrcode: imagen PNG de la visita]
+    Django --> Audit[Middleware de auditoría]
+    Django --> Redis[(Redis opcional)]
+    Static[WhiteNoise: estáticos] --> Browser
+    Prototype[Express: prototipo aislado] -. no comparte datos .- Django
+```
 
 ## Alcance de aislamiento por copropiedad
 
 `UnidadResidencial` y los catálogos de zonas, comunicaciones, documentos,
 vigilantes, inventario, proveedores y configuración pertenecen a una
-`PropiedadHorizontal`. Reservas, PQR, cuentas, pagos y visitantes obtienen la
+`PropiedadHorizontal`. Reservas, PQR, cuentas, reportes de pago, autorizaciones QR y visitantes obtienen la
 copropiedad mediante sus relaciones con `ZonaComun` o `Residencia`.
 
 `AccesoPropiedad` asigna a los usuarios no residentes sus copropiedades. El

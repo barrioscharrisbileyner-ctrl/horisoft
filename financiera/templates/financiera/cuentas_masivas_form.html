@@ -1,0 +1,17 @@
+{% extends "residentes/base.html" %}
+{% block titulo %}Cobro masivo de administración{% endblock %}
+{% block contenido %}
+<h1 class="h3 mb-3">Cobro masivo de administración</h1>
+<div class="alert alert-info col-lg-8">
+  Genera la misma cuenta de cobro para <strong>todas las unidades</strong> de la copropiedad en un solo paso.
+  Se factura una vez por unidad, al propietario activo (o, si no hay, al arrendatario o familiar).
+  Si una unidad ya tiene esa misma cuenta con el mismo vencimiento, se omite.
+  Para una cuota diferencial a una unidad específica usa <a href="{% url 'financiera:cuenta_crear' %}">Nueva cuenta individual</a>.
+</div>
+<form method="post" class="col-lg-8">
+  {% csrf_token %}
+  {{ form.as_p }}
+  <button class="btn btn-primary" type="submit">Generar cuentas de cobro</button>
+  <a class="btn btn-outline-secondary" href="{% url 'financiera:cuentas' %}">Cancelar</a>
+</form>
+{% endblock %}

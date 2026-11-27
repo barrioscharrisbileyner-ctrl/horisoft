@@ -11,11 +11,16 @@
     body { background-color: #f8fafc; }
     .navbar-horisoft { background-color: var(--horisoft-azul); }
     .navbar-horisoft .nav-link { color: #cbd5e1; }
+    .navbar-horisoft .navbar-collapse, .navbar-horisoft .navbar-nav { flex-wrap: wrap; }
+    .navbar-horisoft .nav-link { padding: .3rem .55rem; font-size: .93rem; white-space: nowrap; }
     .navbar-horisoft .nav-link.active, .navbar-horisoft .nav-link:hover { color: #fff; }
     .navbar-horisoft .navbar-brand { color: #fff; font-weight: 700; }
+    .navbar-horisoft .navbar-text, .navbar-horisoft .navbar-text a { color: #cbd5e1; }
     .navbar-horisoft .navbar-brand i { color: var(--horisoft-azul-claro); margin-right: 6px; }
     .btn-success { background-color: var(--horisoft-azul-claro); border-color: var(--horisoft-azul-claro); }
     .btn-success:hover { background-color: #2563eb; border-color: #2563eb; }
+    .btn-horisoft { background-color: var(--horisoft-azul-claro); border-color: var(--horisoft-azul-claro); color: #fff; }
+    .btn-horisoft:hover, .btn-horisoft:focus { background-color: #2563eb; border-color: #2563eb; color: #fff; }
   </style>
 </head>
 <body>
@@ -35,17 +40,57 @@
           {% if ve_reservas %}
           <li class="nav-item"><a class="nav-link {% if seccion == 'zonas' %}active{% endif %}" href="{% url 'reservas:zonas' %}">Zonas comunes</a></li>
           <li class="nav-item"><a class="nav-link {% if seccion == 'reservas' %}active{% endif %}" href="{% url 'reservas:lista' %}">Reservas</a></li>
+          {% if puede_gestionar %}
+          <li class="nav-item"><a class="nav-link" href="{% url 'reservas:pagos_verificar' %}">Reservas por verificar</a></li>
+          {% endif %}
           {% endif %}
           {% if ve_financiera %}
-          <li class="nav-item"><a class="nav-link" href="{% url 'financiera:cuentas' %}">Financiera</a></li>
+          {% if rol_actual == "Residente" %}
+          <li class="nav-item"><a class="nav-link" href="{% url 'financiera:mis_cuentas' %}">Mis cuentas y pagos</a></li>
+          {% else %}
+          <li class="nav-item"><a class="nav-link" href="{% url 'financiera:cuentas' %}">Cuentas de cobro</a></li>
+          {% endif %}
+          {% if puede_gestionar_financiera %}
+          <li class="nav-item"><a class="nav-link" href="{% url 'financiera:pagos_verificar' %}">Pagos por verificar</a></li>
+          <li class="nav-item"><a class="nav-link" href="{% url 'financiera:pagos' %}">Pagos registrados</a></li>
           <li class="nav-item"><a class="nav-link" href="{% url 'financiera:multas' %}">Multas</a></li>
           <li class="nav-item"><a class="nav-link" href="{% url 'financiera:convenios' %}">Convenios</a></li>
+          {% endif %}
           {% endif %}
           {% if ve_seguridad %}
           <li class="nav-item"><a class="nav-link" href="{% url 'seguridad:visitantes' %}">Seguridad</a></li>
           <li class="nav-item"><a class="nav-link" href="{% url 'seguridad:camaras' %}">Cámaras</a></li>
           <li class="nav-item"><a class="nav-link" href="{% url 'seguridad:vehiculos' %}">Vehículos</a></li>
+          {% if ve_mis_visitas %}
+          <li class="nav-item"><a class="nav-link" href="{% url 'seguridad:mis_visitas' %}">Mis visitas</a></li>
           {% endif %}
+          {% if puede_validar_qr %}
+          <li class="nav-item"><a class="nav-link" href="{% url 'seguridad:validar_qr' %}">Validar QR</a></li>
+          {% endif %}
+          {% if puede_configurar_visitas %}
+          <li class="nav-item"><a class="nav-link" href="{% url 'seguridad:politicas_visitas' %}">Política de visitas</a></li>
+          <li class="nav-item"><a class="nav-link" href="{% url 'seguridad:intentos_qr' %}">Intentos QR</a></li>
+          {% endif %}
+          {% endif %}
+          {% if ve_inventario_gestion %}
+          <li class="nav-item"><a class="nav-link" href="{% url 'inventario:inventario' %}">Inventario</a></li>
+          {% endif %}
+          {% if ve_pqrs %}
+          <li class="nav-item"><a class="nav-link" href="{% url 'pqrs:lista' %}">PQR</a></li>
+          {% endif %}
+          {% if ve_comunicados %}
+          <li class="nav-item"><a class="nav-link" href="{% url 'comunicaciones:comunicados' %}">Comunicados</a></li>
+          {% endif %}
+          <li class="nav-item">
+            <a class="nav-link" href="{% url 'notificaciones:lista' %}">
+              Mis avisos
+              {% if notificaciones_no_leidas %}
+              <span class="badge rounded-pill text-bg-danger" aria-label="{{ notificaciones_no_leidas }} avisos sin leer">
+                {{ notificaciones_no_leidas }}
+              </span>
+              {% endif %}
+            </a>
+          </li>
           {% if es_administrador %}
           <li class="nav-item"><a class="nav-link {% if seccion == 'usuarios' %}active{% endif %}" href="{% url 'usuarios:lista' %}">Usuarios</a></li>
           {% endif %}
@@ -63,6 +108,18 @@
     </div>
   </nav>
   <div class="container pb-5">
+    {% if comunicados_urgentes %}
+    <section class="alert alert-danger" role="alert" aria-label="Comunicados de emergencia">
+      <h2 class="h5">Avisos de emergencia</h2>
+      {% for comunicado in comunicados_urgentes %}
+      <article class="{% if not forloop.last %}mb-2 pb-2 border-bottom border-danger-subtle{% endif %}">
+        <strong>{{ comunicado.titulo }}</strong>
+        <p class="mb-0">{{ comunicado.contenido }}</p>
+      </article>
+      {% endfor %}
+      <a href="{% url 'comunicaciones:comunicados' %}" class="alert-link">Ver todos los comunicados</a>
+    </section>
+    {% endif %}
     {% for mensaje in messages %}
     <div class="alert alert-{% if mensaje.tags == 'error' %}danger{% else %}{{ mensaje.tags }}{% endif %}">{{ mensaje }}</div>
     {% endfor %}

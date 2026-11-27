@@ -1,0 +1,25 @@
+{% extends "residentes/base.html" %}
+{% block titulo %}Política de visitas{% endblock %}
+{% block contenido %}
+<h1 class="h3">Política de visitas</h1>
+<p>Configura por copropiedad la ventana diaria y los límites de los códigos QR de visita.</p>
+{% if propiedades %}
+<form method="post" class="card card-body">
+  {% csrf_token %}
+  {% if form.non_field_errors %}<div class="alert alert-danger">{{ form.non_field_errors }}</div>{% endif %}
+  {% for campo in form %}
+  <div class="mb-3">
+    <label class="form-label" for="{{ campo.id_for_label }}">{{ campo.label }}</label>
+    {{ campo }}
+    {% if campo.errors %}<div class="text-danger small">{{ campo.errors|striptags }}</div>{% endif %}
+  </div>
+  {% endfor %}
+  <button class="btn btn-success align-self-start" type="submit"
+          onclick="return confirm('¿Guardar la política de visitas para esta copropiedad?');">
+    Guardar política
+  </button>
+</form>
+{% else %}
+<div class="alert alert-warning">No tienes una copropiedad asignada para configurar.</div>
+{% endif %}
+{% endblock %}

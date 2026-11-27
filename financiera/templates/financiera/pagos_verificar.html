@@ -1,0 +1,46 @@
+{% extends "residentes/base.html" %}
+{% block titulo %}Pagos por verificar{% endblock %}
+{% block contenido %}
+<h1 class="h3 mb-3">Pagos por verificar</h1>
+<form method="get" class="row g-2 mb-3">
+  <div class="col-md-4">
+    <label class="form-label" for="estado">Estado</label>
+    <select class="form-select" name="estado" id="estado">
+      <option value="">Todos</option>
+      {% for valor, etiqueta in estados %}
+      <option value="{{ valor }}" {% if estado_filtro == valor %}selected{% endif %}>{{ etiqueta }}</option>
+      {% endfor %}
+    </select>
+  </div>
+  <div class="col-md-2 align-self-end"><button class="btn btn-outline-secondary" type="submit">Filtrar</button></div>
+</form>
+
+{% for reporte in reportes %}
+<article class="card mb-3">
+  <div class="card-body">
+    <h2 class="h5">{{ reporte.cuenta.concepto }} · {{ reporte.valor_reportado }} · {{ reporte.estado }}</h2>
+    <p class="mb-1">Unidad {{ reporte.cuenta.residencia.unidad.numero_unidad }} · {{ reporte.cuenta.residencia.persona.nombre }}</p>
+    <p class="mb-1">Fecha del pago: {{ reporte.fecha_pago }} · Método: {{ reporte.metodo_pago }}</p>
+    {% if reporte.referencia %}<p class="mb-1">Referencia: {{ reporte.referencia }}</p>{% endif %}
+    <p><a href="{% url 'financiera:comprobante_pago' reporte.pk %}">Ver comprobante</a></p>
+    {% if reporte.estado == 'Rechazado' %}<p>Motivo: {{ reporte.motivo_rechazo }}</p>{% endif %}
+    {% if reporte.estado == 'Por verificar' %}
+    <form method="post" action="{% url 'financiera:reporte_aprobar' reporte.pk %}" class="d-inline"
+          onsubmit="return confirm('¿Aprobar este reporte y aplicar el pago a la cuenta?');">
+      {% csrf_token %}<button class="btn btn-sm btn-success" type="submit">Aprobar</button>
+    </form>
+    <form method="post" action="{% url 'financiera:reporte_rechazar' reporte.pk %}" class="mt-2"
+          onsubmit="return confirm('¿Rechazar este reporte de pago?');">
+      {% csrf_token %}
+      <label class="form-label" for="motivo-{{ reporte.pk }}">Motivo obligatorio del rechazo</label>
+      <textarea class="form-control mb-2" id="motivo-{{ reporte.pk }}" name="motivo" required maxlength="2000"></textarea>
+      <button class="btn btn-sm btn-outline-danger" type="submit">Rechazar</button>
+    </form>
+    {% endif %}
+  </div>
+</article>
+{% empty %}
+<p class="text-muted">No hay reportes para mostrar con este filtro.</p>
+{% endfor %}
+{% include "residentes/paginacion.html" %}
+{% endblock %}

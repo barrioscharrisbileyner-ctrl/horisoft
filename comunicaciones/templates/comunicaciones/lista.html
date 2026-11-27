@@ -2,7 +2,7 @@
 {% block titulo %}Comunicaciones{% endblock %}
 {% block contenido %}
 <div class="d-flex justify-content-between align-items-center mb-3">
-    <h2>Comunicaciones</h2>
+    <h2>Comunicados</h2>
     {% if es_admin %}
         <a href="{% url 'comunicaciones:crear' %}" class="btn btn-success">Nuevo comunicado</a>
     {% endif %}
@@ -13,11 +13,20 @@
         {% for comunicado in comunicados %}
             <article class="list-group-item">
                 <strong>{{ comunicado.titulo }}</strong>
-                <span class="text-muted">({{ comunicado.dirigido_a }})</span>
+                <span class="badge text-bg-primary">{{ comunicado.tipo }}</span>
+                {% if comunicado.tipo == 'Emergencia' %}<span class="badge text-bg-danger">Emergencia</span>{% endif %}
+                {% if es_admin %}<span class="badge text-bg-secondary">{{ comunicado.estado }}</span>{% endif %}
+                {% if comunicado.fecha_evento %}
+                    <p class="small text-muted mb-1">Evento: {{ comunicado.fecha_evento|date:"d/m/Y H:i" }}</p>
+                {% endif %}
+                {% if comunicado.vigencia_hasta %}
+                    <p class="small text-muted mb-1">Vigente hasta: {{ comunicado.vigencia_hasta|date:"d/m/Y" }}</p>
+                {% endif %}
                 <p class="mb-2">{{ comunicado.contenido }}</p>
                 {% if es_admin %}
+                    <a href="{% url 'comunicaciones:editar' comunicado.pk %}" class="btn btn-sm btn-outline-primary">Editar</a>
                     {% if comunicado.estado == 'Archivado' %}
-                        <span class="badge text-bg-secondary">Archivado</span>
+                        <span class="text-muted">Comunicado archivado</span>
                     {% else %}
                         <form method="post" action="{% url 'comunicaciones:archivar' comunicado.pk %}"
                               onsubmit="return confirm('¿Archivar este comunicado?');">

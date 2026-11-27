@@ -1,0 +1,380 @@
+[
+ {
+  "rq": "RQ01",
+  "titulo": "Gestión de pagos y cartera",
+  "imagen": "cu_rq01.png",
+  "plantilla": {
+   "Actor principal": "Administrativo",
+   "Actores secundarios": "Residente, Administrador",
+   "Precondiciones": "Hay sesión iniciada con un rol de gestión y la copropiedad tiene residencias activas.",
+   "Flujo principal": "1. El administrativo abre Cuentas de cobro y elige Nueva cuenta. 2. Elige la residencia e indica concepto, valor y fecha de vencimiento. 3. El sistema guarda la cuenta como Pendiente. 4. El residente consulta su estado de cuenta en Mis cuentas y pagos (valor, pagado, saldo y vencimiento). 5. Cuando se aprueba un pago reportado, el sistema actualiza el valor pagado y el estado de la cuenta.",
+   "Flujos alternativos": "A1: El administrativo registra una multa a la residencia. A2: El administrativo usa Marcar como pagada: elige el método (incluido Ajuste administrativo) y escribe una nota obligatoria. A3: El residente reporta un pago (ver RQ07). A4: El administrador o el administrativo generan el cobro masivo de la cuota de administración (ver RQ10). A5: El administrador corrige o anula una cuenta duplicada con observación obligatoria y aviso al residente (ver RQ12).",
+   "Excepciones": "E1: Un residente solo ve las cuentas de sus propias residencias. E2: Marcar como pagada sin nota es rechazado por el sistema. E3: Crear una cuenta con el mismo concepto y vencimiento que otra activa de la unidad es rechazado.",
+   "Postcondiciones": "El saldo y el estado de la cuenta reflejan los movimientos; las escrituras quedan en auditoría.",
+   "Requisitos": "RF-06, RF-17, RF-21"
+  },
+  "estado": [
+   {
+    "requerimiento": "Registrar pagos de cuotas y otros cargos (multas) por unidad",
+    "rf": "RF-06",
+    "estado": "Implementado",
+    "observaciones": "Cuentas de cobro, pagos y multas; el administrador también puede marcar una cuenta como pagada con método y nota."
+   },
+   {
+    "requerimiento": "Estado de cuenta individual",
+    "rf": "RF-06, RF-17",
+    "estado": "Implementado",
+    "observaciones": "Mis cuentas y pagos muestra valor, pagado, saldo y estado de los reportes."
+   },
+   {
+    "requerimiento": "Alertas automáticas de cuotas pendientes o vencidas",
+    "rf": "RF-21",
+    "estado": "Parcial",
+    "observaciones": "Los avisos internos cubren aprobación o rechazo de pagos; no hay recordatorios automáticos de cuotas pendientes."
+   },
+   {
+    "requerimiento": "Recibo de pago digital",
+    "rf": "n/a",
+    "estado": "No implementado",
+    "observaciones": "Fuera de alcance."
+   },
+   {
+    "requerimiento": "Pasarela de pago electrónica",
+    "rf": "n/a",
+    "estado": "No implementado",
+    "observaciones": "PSE y Tarjeta existen solo como valores del método de pago registrados manualmente; no hay integración."
+   },
+   {
+    "requerimiento": "Reporte de pago por el residente con comprobante (ampliación)",
+    "rf": "RF-17",
+    "estado": "Implementado",
+    "observaciones": "Ver caso de uso RQ07."
+   },
+   {
+    "requerimiento": "Cobro masivo de la cuota de administración a todas las unidades",
+    "rf": "RF-06",
+    "estado": "Implementado",
+    "observaciones": "Botón Cobro masivo; una cuenta por unidad, sin duplicados, con informe de omitidas y unidades sin residente. La cuenta individual sigue disponible para cuotas diferenciales. Pruebas escritas, pendientes de ejecutar."
+   }
+  ]
+ },
+ {
+  "rq": "RQ02",
+  "titulo": "Gestión de quejas y solicitudes",
+  "imagen": "cu_rq02.png",
+  "plantilla": {
+   "Actor principal": "Residente",
+   "Actores secundarios": "Administrador, Administrativo (consulta dentro de su ámbito)",
+   "Precondiciones": "El residente tiene sesión iniciada y una residencia activa.",
+   "Flujo principal": "1. El residente entra a PQR y elige Nueva PQR. 2. Elige su residencia y el tipo, y escribe el asunto y la descripción. 3. El sistema valida los datos y registra la PQR en estado Abierta. 4. El administrador revisa la PQR y escribe la respuesta. 5. El administrador cambia el estado a En proceso o Cerrada. 6. El residente consulta el estado y la respuesta.",
+   "Flujos alternativos": "A1: El administrador o el administrativo consultan las PQR de su ámbito; solo el administrador las responde y cierra. El vigilante no tiene acceso a las PQR.",
+   "Excepciones": "E1: Falta el tipo, el asunto o la descripción: el sistema rechaza el registro. E2: El residente solo puede radicar PQR sobre residencias que le pertenecen.",
+   "Postcondiciones": "La PQR queda con su estado y su respuesta; la escritura queda en auditoría.",
+   "Requisitos": "RF-05"
+  },
+  "estado": [
+   {
+    "requerimiento": "Registrar quejas o solicitudes",
+    "rf": "RF-05",
+    "estado": "Implementado",
+    "observaciones": "PQR con tipo, asunto, descripción y residencia autorizada."
+   },
+   {
+    "requerimiento": "Asignar un estado",
+    "rf": "RF-05",
+    "estado": "Implementado",
+    "observaciones": "Estados Abierta, En proceso y Cerrada."
+   },
+   {
+    "requerimiento": "Acceso a PQR por rol y enlace en el menú",
+    "rf": "RF-05",
+    "estado": "Implementado",
+    "observaciones": "Menú PQR para Residente, Administrativo y Administrador; el Vigilante ya no accede (web ni API). Pruebas escritas, pendientes de ejecutar."
+   },
+   {
+    "requerimiento": "Salidas, retornos, ingresos y ajustes de inventario con documentos firmables",
+    "rf": "RF-10",
+    "estado": "Implementado",
+    "observaciones": "Documento imprimible por movimiento, adjunto del firmado en almacenamiento privado, historial y saldo fuera de la ubicación base. Administrador: ingresos y correcciones. Pruebas escritas, pendientes de ejecutar."
+   },
+   {
+    "requerimiento": "Corrección y anulación de cuentas de cobro por el Administrador",
+    "rf": "RF-06",
+    "estado": "Implementado",
+    "observaciones": "Observación obligatoria, historial antes/después, aviso al residente, bloqueo si hay pagos y prevención de duplicados al crear. Pruebas escritas, pendientes de ejecutar."
+   },
+   {
+    "requerimiento": "Lector QR que abre la cámara automáticamente",
+    "rf": "RF-09",
+    "estado": "Implementado (sin validar con cámara real)",
+    "observaciones": "Abre la cámara al entrar, con reintento, cambio de cámara y entrada manual. Requiere HTTPS. Pendiente CP-75."
+   },
+   {
+    "requerimiento": "Validación de QR robusta con motivo de rechazo",
+    "rf": "RF-09",
+    "estado": "Implementado (sin validar con cámara real)",
+    "observaciones": "Inicio de vigencia inmediato, texto del lector normalizado y mensajes de rechazo con motivo. Pruebas escritas, pendientes de ejecutar."
+   },
+   {
+    "requerimiento": "Adjuntar archivos",
+    "rf": "n/a",
+    "estado": "No implementado",
+    "observaciones": "La PQR no tiene campo de archivo."
+   },
+   {
+    "requerimiento": "Notificar al administrador y al residente",
+    "rf": "RF-21",
+    "estado": "No implementado",
+    "observaciones": "Los avisos internos no cubren PQR."
+   }
+  ]
+ },
+ {
+  "rq": "RQ03",
+  "titulo": "Gestión de reservas de zonas comunes",
+  "imagen": "cu_rq03.png",
+  "plantilla": {
+   "Actor principal": "Residente",
+   "Actores secundarios": "Administrativo, Administrador",
+   "Precondiciones": "La zona está Disponible; el residente tiene sesión iniciada y una residencia activa.",
+   "Flujo principal": "1. El residente consulta la disponibilidad (Libre u Ocupado, actualizada cada 12 segundos). 2. Elige Nueva reserva y selecciona zona, residencia, fecha y horario. 3. El sistema bloquea el horario en una transacción y comprueba que no se cruce con otra reserva. 4. El sistema crea la reserva. 5. Para zonas con costo se continúa con el caso RQ08.",
+   "Flujos alternativos": "A1: El residente cancela su reserva y el horario se libera. A2: El administrativo gestiona las zonas (costo y estado Disponible o En mantenimiento).",
+   "Excepciones": "E1: Horario ocupado (de dos solicitudes simultáneas solo se crea una). E2: Zona en mantenimiento o inactiva.",
+   "Postcondiciones": "El horario figura ocupado para todos los residentes y la acción queda en auditoría.",
+   "Requisitos": "RF-03, RF-04, RF-18, RF-21"
+  },
+  "estado": [
+   {
+    "requerimiento": "Visualizar la disponibilidad",
+    "rf": "RF-03, RF-18",
+    "estado": "Implementado",
+    "observaciones": "Libre/Ocupado con actualización cada 12 segundos."
+   },
+   {
+    "requerimiento": "Reservar por rango de fecha y hora",
+    "rf": "RF-04",
+    "estado": "Implementado",
+    "observaciones": "Incluye zonas con costo y comprobante (caso RQ08)."
+   },
+   {
+    "requerimiento": "Evitar reservas duplicadas",
+    "rf": "RF-04",
+    "estado": "Implementado",
+    "observaciones": "Bloqueo transaccional; la prueba de dos solicitudes simultáneas pasa en MariaDB 10.11."
+   },
+   {
+    "requerimiento": "Confirmaciones al residente y notificación al administrador",
+    "rf": "RF-21",
+    "estado": "Parcial",
+    "observaciones": "Aviso interno al residente al verificar o rechazar una reserva pagada; el administrador ve la bandeja Pagos por verificar. No hay correo ni push."
+   }
+  ]
+ },
+ {
+  "rq": "RQ04",
+  "titulo": "Gestión de comunicación y notificaciones",
+  "imagen": "cu_rq04.png",
+  "plantilla": {
+   "Actor principal": "Administrativo",
+   "Actores secundarios": "Residente, Vigilante, Proveedor, Administrador",
+   "Precondiciones": "Hay sesión iniciada con rol Administrador o Administrativo.",
+   "Flujo principal": "1. El administrativo abre Comunicados y elige Nuevo comunicado. 2. Escribe título y contenido y elige el tipo (junta o reunión, limpieza, fumigación, emergencia u otro), la fecha del evento, la vigencia y a quién va dirigido. 3. Al guardar, el comunicado queda Publicado. 4. Los destinatarios lo ven en Comunicados; si es de emergencia, aparece en rojo en la parte superior de todas las pantallas. 5. Cuando deja de ser necesario, el administrativo lo archiva.",
+   "Flujos alternativos": "A1: El administrativo edita un comunicado publicado. A2: Las emergencias vigentes y los pagos o reservas verificados generan avisos internos que el residente lee en Mis avisos.",
+   "Excepciones": "E1: Un comunicado archivado o vencido no se muestra como vigente. E2: Se dirige a Todos, Administradores, Residentes o Vigilantes; no por torre ni a un residente individual.",
+   "Postcondiciones": "El comunicado queda visible para sus destinatarios mientras esté vigente.",
+   "Requisitos": "RF-07, RF-21"
+  },
+  "estado": [
+   {
+    "requerimiento": "Comunicados a todos, a grupos o a un residente",
+    "rf": "RF-07",
+    "estado": "Parcial",
+    "observaciones": "Se dirige a Todos, Administradores, Residentes o Vigilantes; no por torre ni a un residente individual."
+   },
+   {
+    "requerimiento": "Tipos de notificación (correo, push)",
+    "rf": "RF-21",
+    "estado": "No implementado",
+    "observaciones": "Solo avisos dentro de la aplicación."
+   },
+   {
+    "requerimiento": "Historial de comunicaciones",
+    "rf": "RF-07",
+    "estado": "Implementado",
+    "observaciones": "Lista de comunicados con estado Publicado o Archivado."
+   },
+   {
+    "requerimiento": "Programar el envío",
+    "rf": "n/a",
+    "estado": "No implementado",
+    "observaciones": "Existe vigencia, pero no envío programado."
+   }
+  ]
+ },
+ {
+  "rq": "RQ05",
+  "titulo": "Gestión de residentes e información",
+  "imagen": "cu_rq05.png",
+  "plantilla": {
+   "Actor principal": "Administrativo",
+   "Actores secundarios": "Administrador, Vigilante (consulta)",
+   "Precondiciones": "Hay sesión iniciada con rol Administrador o Administrativo.",
+   "Flujo principal": "1. El administrativo registra a la persona (documento, nombre, teléfono y correo). 2. Registra o elige la unidad residencial. 3. Crea la residencia que asocia a la persona con la unidad, con su rol (propietario o inquilino) y la fecha de inicio. 4. El administrador crea el usuario y le asigna un rol.",
+   "Flujos alternativos": "A1: El administrativo desactiva una residencia que terminó. A2: El vigilante consulta los residentes sin modificarlos.",
+   "Excepciones": "E1: Un rol sin permiso que intente abrir la opción recibe Acceso denegado.",
+   "Postcondiciones": "La relación persona-unidad queda registrada y el usuario puede ingresar con su rol.",
+   "Requisitos": "RF-01, RF-02"
+  },
+  "estado": [
+   {
+    "requerimiento": "Registrar y gestionar residentes",
+    "rf": "RF-02",
+    "estado": "Implementado",
+    "observaciones": "Personas, unidades y residencias."
+   },
+   {
+    "requerimiento": "Asociar residentes a unidades",
+    "rf": "RF-02",
+    "estado": "Implementado",
+    "observaciones": "La residencia une persona y unidad."
+   },
+   {
+    "requerimiento": "Que el residente actualice sus datos de contacto",
+    "rf": "n/a",
+    "estado": "No implementado",
+    "observaciones": "No se encontró una pantalla de autoedición; la edición de personas es de gestión."
+   }
+  ]
+ },
+ {
+  "rq": "RQ06",
+  "titulo": "Gestión documental",
+  "imagen": "cu_rq06.png",
+  "plantilla": {
+   "Actor principal": "Administrativo",
+   "Actores secundarios": "Administrador, usuarios autorizados",
+   "Precondiciones": "Hay sesión iniciada con rol Administrador o Administrativo para subir documentos.",
+   "Flujo principal": "1. El administrativo abre Documentos y elige subir un documento. 2. Indica título, tipo y descripción y adjunta un PDF. 3. El sistema valida el archivo y lo guarda en almacenamiento privado. 4. Los usuarios autorizados consultan el listado paginado. 5. Descargan el archivo desde una vista autenticada.",
+   "Flujos alternativos": "A1: El usuario autorizado solo consulta y descarga.",
+   "Excepciones": "E1: Un archivo que no es PDF válido es rechazado. E2: Sin sesión no se puede descargar.",
+   "Postcondiciones": "El documento queda registrado y disponible para los usuarios autorizados.",
+   "Requisitos": "RF-08"
+  },
+  "estado": [
+   {
+    "requerimiento": "Subir documentos",
+    "rf": "RF-08",
+    "estado": "Implementado",
+    "observaciones": "Validación de PDF y descarga solo desde una vista autenticada."
+   },
+   {
+    "requerimiento": "Permisos de acceso por documento",
+    "rf": "n/a",
+    "estado": "No implementado",
+    "observaciones": "El acceso depende del rol, no de cada documento."
+   },
+   {
+    "requerimiento": "Búsqueda y descarga",
+    "rf": "RF-08",
+    "estado": "Parcial",
+    "observaciones": "Listado paginado y descarga; no hay búsqueda."
+   }
+  ]
+ },
+ {
+  "rq": "RQ07",
+  "titulo": "Reportar y verificar un pago",
+  "imagen": "cu_rq07.png",
+  "plantilla": {
+   "Actor principal": "Residente",
+   "Actores secundarios": "Administrador, Administrativo",
+   "Precondiciones": "El residente tiene sesión y una residencia activa con una cuenta de cobro con saldo abierto.",
+   "Flujo principal": "1. El residente abre Mis cuentas y pagos. 2. Elige la cuenta y selecciona Reportar pago. 3. Indica valor, fecha, método y referencia y adjunta el comprobante (JPG, PNG o PDF de hasta 5 MB). 4. El sistema valida el archivo y el saldo y crea el reporte en estado Por verificar. 5. El administrador revisa el comprobante en Pagos por verificar y lo aprueba. 6. El sistema crea el pago, recalcula el saldo y avisa al residente.",
+   "Flujos alternativos": "A1: El administrador rechaza el reporte con un motivo obligatorio; el residente recibe un aviso y puede reportar de nuevo. A2: El administrador usa Marcar como pagada en la cuenta, elige el método (incluido «Ajuste administrativo») y escribe una nota.",
+   "Excepciones": "E1: Archivo no permitido, firma inválida o mayor de 5 MB. E2: Valor mayor que el saldo disponible. E3: Segunda aprobación del mismo reporte (no crea otro pago).",
+   "Postcondiciones": "El saldo y el estado de la cuenta reflejan el pago; la acción queda en auditoría y el residente tiene un aviso.",
+   "Requisitos": "RF-06, RF-17, RF-21"
+  },
+  "estado": []
+ },
+ {
+  "rq": "RQ08",
+  "titulo": "Reservar una zona común con costo",
+  "imagen": "cu_rq08.png",
+  "plantilla": {
+   "Actor principal": "Residente",
+   "Actores secundarios": "Administrador, Administrativo",
+   "Precondiciones": "La zona está Disponible y tiene costo; el residente tiene una residencia activa.",
+   "Flujo principal": "1. El residente consulta la disponibilidad (Libre/Ocupado, actualizada cada 12 segundos). 2. Elige zona, fecha y horario. 3. Adjunta el comprobante de pago. 4. El sistema bloquea la zona en una transacción, revalida cruces y crea la reserva Pendiente: el horario queda apartado. 5. El administrador verifica el comprobante en Pagos por verificar. 6. La reserva pasa a Confirmada y el residente recibe un aviso.",
+   "Flujos alternativos": "A1: El administrador rechaza el comprobante; la reserva se cancela, el horario se libera y el residente recibe un aviso con el motivo. A2: El residente cancela su reserva.",
+   "Excepciones": "E1: Horario ocupado (solo una de dos solicitudes simultáneas se crea). E2: Zona en Mantenimiento o Inactiva. E3: Comprobante inválido.",
+   "Postcondiciones": "El horario figura ocupado para todos y la acción queda en auditoría.",
+   "Requisitos": "RF-03, RF-04, RF-18, RF-21"
+  },
+  "estado": []
+ },
+ {
+  "rq": "RQ09",
+  "titulo": "Autorizar y validar una visita con código QR",
+  "imagen": "cu_rq09.png",
+  "plantilla": {
+   "Actor principal": "Residente",
+   "Actores secundarios": "Vigilante, Administrativo, Administrador",
+   "Precondiciones": "El residente tiene una residencia activa; la política de visitas de la copropiedad permite generar códigos en ese momento.",
+   "Flujo principal": "1. El residente abre Mis visitas e indica visitante, documento, placa (opcional) y vigencia (puede iniciar desde ahora). 2. El sistema comprueba la ventana horaria, el máximo de códigos activos por unidad, la antelación y la duración máxima. 3. El sistema crea la autorización y muestra la imagen QR (PNG generado en el servidor). 4. En portería, al abrir Validar QR la cámara del dispositivo se abre sola; el Vigilante, el Administrativo o el Administrador escanea el código o escribe el token. 5. El sistema normaliza el texto leído y valida vigencia, estado y copropiedad dentro de una transacción, crea el Visitante con origen QR y quién validó, y marca el código como Usado.",
+   "Flujos alternativos": "A1: El residente cancela el código antes de usarlo. A2: El Administrador cambia la política y consulta los intentos de validación.",
+   "Excepciones": "E1: Fuera de la ventana de generación o límite alcanzado. E2: Código vencido, cancelado, ya usado, aún no vigente o de otra copropiedad: se rechaza indicando el motivo exacto y el intento queda registrado (solo huella del token). E2b: Sin permiso, sin cámara o sin HTTPS, la cámara no abre y se usa la entrada manual del código. E3: Dos validaciones simultáneas: solo una crea la visita.",
+   "Postcondiciones": "La visita queda en el módulo de visitantes y el intento en el registro de intentos.",
+   "Requisitos": "RF-09, RF-19, RF-20"
+  },
+  "estado": []
+ },
+ {
+  "rq": "RQ10",
+  "titulo": "Cobro masivo de administración",
+  "imagen": "cu_rq10.png",
+  "plantilla": {
+   "Actor principal": "Administrador o Administrativo",
+   "Actores secundarios": "Residente (recibe la cuenta en Mis cuentas y pagos)",
+   "Precondiciones": "La copropiedad tiene unidades con residencias activas.",
+   "Flujo principal": "1. El actor abre Cuentas de cobro y elige Cobro masivo. 2. Selecciona la copropiedad e indica concepto, valor por unidad y fecha de vencimiento. 3. Marca la casilla de confirmación y envía. 4. El sistema elige, por unidad, la residencia activa a facturar (Propietario, luego Arrendatario, luego Familiar). 5. Crea todas las cuentas en una sola transacción e informa cuántas creó.",
+   "Flujos alternativos": "A1: Una unidad ya tiene una cuenta activa con el mismo concepto y vencimiento: se omite y se informa. A2: Para una cuota diferencial a una unidad concreta, el actor usa Nueva cuenta individual.",
+   "Excepciones": "E1: Valor menor o igual que cero, concepto o fecha vacíos, o sin confirmación: no se crea ninguna cuenta. E2: Unidades sin residente activo: no se facturan y se informan. E3: El Residente o el Vigilante intentan abrir la pantalla: 403.",
+   "Postcondiciones": "Cada unidad facturada tiene una cuenta Pendiente; las unidades de otras copropiedades no se modifican.",
+   "Requisitos": "RF-06"
+  },
+  "estado": []
+ },
+ {
+  "rq": "RQ11",
+  "titulo": "Salida y retorno de inventario con documentos firmados",
+  "imagen": "cu_rq11.png",
+  "plantilla": {
+   "Actor principal": "Administrador o Administrativo",
+   "Actores secundarios": "Persona que recibe y devuelve los elementos",
+   "Precondiciones": "El ítem existe en la copropiedad del actor y tiene unidades disponibles.",
+   "Flujo principal": "1. El actor abre Inventario y elige Salida en un ítem. 2. Indica cantidad, ubicación de destino, motivo o evento y persona que recibe. 3. El sistema descuenta lo disponible y registra el movimiento SAL-000001. 4. El actor imprime el documento, lo hace firmar y adjunta el archivo firmado. 5. Al terminar el evento, registra el retorno (total o parcial); el sistema repone la ubicación inicial y genera el documento ENT-000001, que también se imprime, firma y adjunta.",
+   "Flujos alternativos": "A1: Retorno parcial: queda un saldo pendiente visible en la lista y en el filtro de salidas pendientes. A2: El Administrador registra un ingreso (compra o reposición) o corrige un ítem; si cambia la cantidad, indica el motivo y queda un ajuste.",
+   "Excepciones": "E1: Cantidad mayor que la disponible, destino igual al origen o cantidad no positiva: no se registra. E2: Retorno mayor que lo pendiente: no se registra. E3: Archivo que no es JPG, PNG o PDF, mayor de 5 MB o con firma inválida: se rechaza. E4: Residente o Vigilante, o ítem de otra copropiedad: 403 o 404.",
+   "Postcondiciones": "La cantidad disponible, lo que está fuera y el historial son coherentes; cada movimiento puede tener su documento firmado.",
+   "Requisitos": "RF-10"
+  },
+  "estado": []
+ },
+ {
+  "rq": "RQ12",
+  "titulo": "Corrección de cuentas de cobro",
+  "imagen": "cu_rq12.png",
+  "plantilla": {
+   "Actor principal": "Administrador",
+   "Actores secundarios": "Residente (recibe el aviso)",
+   "Precondiciones": "La cuenta está activa y no tiene pagos registrados (para anular).",
+   "Flujo principal": "1. El Administrador abre Cuentas de cobro y elige Corregir o Anular en la cuenta. 2. Modifica concepto, valor o vencimiento (o confirma la anulación). 3. Escribe la observación obligatoria. 4. El sistema guarda el cambio, registra el antes y el después con el autor y la fecha, y envía un aviso al residente con el cambio y la observación.",
+   "Flujos alternativos": "A1: La cuenta duplicada se anula y queda visible como Anulada para el personal; el residente deja de verla. A2: El Administrativo consulta el historial pero no puede corregir ni anular.",
+   "Excepciones": "E1: Observación vacía o menor de 10 caracteres: no se guarda. E2: La cuenta tiene pagos o un reporte de pago por verificar: no se anula. E3: La edición produce un duplicado o no cambia nada: se rechaza. E4: Cuenta ya anulada: no admite edición, pagos ni cambios de estado.",
+   "Postcondiciones": "La cuenta queda coherente, con el historial de correcciones y el aviso entregado.",
+   "Requisitos": "RF-06"
+  },
+  "estado": []
+ }
+]

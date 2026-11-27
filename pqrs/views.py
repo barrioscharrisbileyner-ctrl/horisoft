@@ -4,7 +4,7 @@ from django.core.paginator import Paginator
 from django.shortcuts import get_object_or_404, redirect, render
 
 from usuarios.decorators import rol_requerido
-from usuarios.models import ROL_ADMINISTRADOR, ROL_RESIDENTE, ROL_VIGILANTE
+from usuarios.models import ROL_ADMINISTRADOR, ROL_ADMINISTRATIVO, ROL_RESIDENTE
 from usuarios.permisos import obtener_rol
 
 from residentes.access import filtrar_por_propiedad
@@ -13,7 +13,7 @@ from .models import Pqr
 from .services import responder_pqr, validar_pqr_data
 
 
-@rol_requerido(ROL_ADMINISTRADOR, ROL_RESIDENTE, ROL_VIGILANTE)
+@rol_requerido(ROL_ADMINISTRADOR, ROL_ADMINISTRATIVO, ROL_RESIDENTE)
 def lista_pqrs(request):
     pqrs = filtrar_por_propiedad(
         Pqr.objects.select_related('residencia__persona', 'residencia__unidad'),
@@ -35,7 +35,7 @@ def crear_pqr(request):
         datos = form.cleaned_data
         try:
             validar_pqr_data(datos)
-            pqr = form.save()
+            form.save()
         except ValidationError as exc:
             form.add_error(None, str(exc))
         else:
@@ -65,7 +65,7 @@ def responder_pqr_view(request, pk):
     return render(request, 'pqrs/responder.html', {'form': form, 'pqr': pqr})
 
 
-@rol_requerido(ROL_ADMINISTRADOR, ROL_RESIDENTE, ROL_VIGILANTE)
+@rol_requerido(ROL_ADMINISTRADOR, ROL_ADMINISTRATIVO, ROL_RESIDENTE)
 def detalle_pqr(request, pk):
     pqr = get_object_or_404(
         filtrar_por_propiedad(

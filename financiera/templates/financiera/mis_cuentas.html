@@ -1,0 +1,61 @@
+{% extends "residentes/base.html" %}
+{% block titulo %}Mis cuentas y pagos{% endblock %}
+{% block contenido %}
+<h1 class="h3 mb-3">Mis cuentas y pagos</h1>
+
+<section class="mb-5">
+  <h2 class="h5">Cuentas pendientes o vencidas</h2>
+  {% for cuenta in cuentas %}
+  <article class="card mb-3">
+    <div class="card-body">
+      <h3 class="h6">{{ cuenta.concepto }} · Unidad {{ cuenta.residencia.unidad.numero_unidad }}</h3>
+      <p class="mb-2">Valor: {{ cuenta.valor }} · Pagado: {{ cuenta.valor_pagado }} · Saldo: {{ cuenta.saldo_pendiente }}</p>
+      <p class="mb-2">Vencimiento: {{ cuenta.fecha_vencimiento }} · Estado: {{ cuenta.estado }}</p>
+      {% if cuenta.saldo_disponible_para_reportar > 0 %}
+      <details>
+        <summary class="btn btn-sm btn-primary">Reportar pago</summary>
+        <form method="post" enctype="multipart/form-data"
+              action="{% url 'financiera:reportar_pago' cuenta.pk %}" class="row g-2 mt-2">
+          {% csrf_token %}
+          <div class="col-md-3">
+            {{ reporte_form.valor_reportado.label_tag }}
+            {{ reporte_form.valor_reportado }}
+            <div class="form-text">Disponible para reportar: {{ cuenta.saldo_disponible_para_reportar }}</div>
+          </div>
+          <div class="col-md-3">{{ reporte_form.fecha_pago.label_tag }}{{ reporte_form.fecha_pago }}</div>
+          <div class="col-md-3">{{ reporte_form.metodo_pago.label_tag }}{{ reporte_form.metodo_pago }}</div>
+          <div class="col-md-3">{{ reporte_form.referencia.label_tag }}{{ reporte_form.referencia }}</div>
+          <div class="col-md-8">{{ reporte_form.comprobante.label_tag }}{{ reporte_form.comprobante }}</div>
+          {% for field in reporte_form %}
+            {% for error in field.errors %}<div class="col-12 text-danger">{{ error }}</div>{% endfor %}
+          {% endfor %}
+          {% for error in reporte_form.non_field_errors %}<div class="col-12 text-danger">{{ error }}</div>{% endfor %}
+          <div class="col-12">
+            <button type="submit" class="btn btn-success">Enviar para verificación</button>
+          </div>
+        </form>
+      </details>
+      {% else %}
+      <p class="text-muted mb-0">Ya existe un reporte por verificar por el saldo disponible.</p>
+      {% endif %}
+    </div>
+  </article>
+  {% empty %}
+  <p class="text-muted">No tienes cuentas pendientes o vencidas.</p>
+  {% endfor %}
+</section>
+
+<section>
+  <h2 class="h5">Historial de reportes de pago</h2>
+  {% for reporte in reportes %}
+  <article class="alert {% if reporte.estado == 'Aprobado' %}alert-success{% elif reporte.estado == 'Rechazado' %}alert-danger{% else %}alert-warning{% endif %}">
+    <strong>{{ reporte.cuenta.concepto }} · {{ reporte.valor_reportado }}</strong>
+    <span>Estado: {{ reporte.estado }} · Reportado el {{ reporte.creado|date:"d/m/Y H:i" }}</span>
+    {% if reporte.estado == 'Rechazado' %}<p class="mb-0">Motivo: {{ reporte.motivo_rechazo }}</p>{% endif %}
+    <a class="alert-link d-block" href="{% url 'financiera:comprobante_pago' reporte.pk %}">Ver mi comprobante</a>
+  </article>
+  {% empty %}
+  <p class="text-muted">Aún no has reportado pagos.</p>
+  {% endfor %}
+</section>
+{% endblock %}

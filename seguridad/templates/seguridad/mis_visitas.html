@@ -1,0 +1,60 @@
+{% extends "residentes/base.html" %}
+{% block titulo %}Mis visitas{% endblock %}
+{% block contenido %}
+<h1 class="h3">Mis visitas</h1>
+<p>Genera códigos QR temporales para las personas que ingresarán a tu unidad.</p>
+{% if not tiene_residencia %}
+<div class="alert alert-warning">No tienes una residencia activa asociada a tu usuario.</div>
+{% else %}
+<form method="post" class="card card-body mb-4">
+  {% csrf_token %}
+  {% if form.non_field_errors %}<div class="alert alert-danger">{{ form.non_field_errors }}</div>{% endif %}
+  {% for campo in form %}
+  <div class="mb-3">
+    <label class="form-label" for="{{ campo.id_for_label }}">{{ campo.label }}</label>
+    {{ campo }}
+    {% if campo.help_text %}<div class="form-text">{{ campo.help_text }}</div>{% endif %}
+    {% if campo.errors %}<div class="text-danger small">{{ campo.errors|striptags }}</div>{% endif %}
+  </div>
+  {% endfor %}
+  <button class="btn btn-success align-self-start" type="submit">Generar código QR</button>
+</form>
+{% endif %}
+
+<h2 class="h5">Historial de autorizaciones</h2>
+<div class="row g-3">
+{% for autorizacion in autorizaciones %}
+  <div class="col-md-6 col-lg-4">
+    <article class="card h-100">
+      <div class="card-body">
+        <h3 class="h6">{{ autorizacion.nombre_visitante }}</h3>
+        <p class="mb-1">Documento: {{ autorizacion.documento }}</p>
+        <p class="mb-1">Unidad {{ autorizacion.residencia.unidad.numero_unidad }}</p>
+        <p class="mb-1">Vigencia: {{ autorizacion.valido_desde|date:"d/m/Y H:i" }} – {{ autorizacion.valido_hasta|date:"d/m/Y H:i" }}</p>
+        <p>Estado: <strong>{{ autorizacion.estado }}</strong></p>
+        {% if autorizacion.estado == 'Activa' %}
+        <img class="img-fluid border rounded mb-2"
+             src="{% url 'seguridad:imagen_qr' autorizacion.pk %}"
+             alt="Código QR de {{ autorizacion.nombre_visitante }}">
+        <div class="d-flex gap-2 flex-wrap">
+          <a class="btn btn-sm btn-outline-primary" href="{% url 'seguridad:imagen_qr' autorizacion.pk %}?descargar=1">Descargar QR</a>
+          <button class="btn btn-sm btn-outline-secondary" type="button"
+                  data-compartir="{% url 'seguridad:imagen_qr' autorizacion.pk %}"
+                  data-nombre="codigo-visita-{{ autorizacion.pk }}.png">Compartir QR</button>
+          <form method="post" action="{% url 'seguridad:cancelar_qr' autorizacion.pk %}"
+                onsubmit="return confirm('¿Cancelar este código QR?');">
+            {% csrf_token %}
+            <button class="btn btn-sm btn-outline-danger" type="submit">Cancelar</button>
+          </form>
+        </div>
+        {% endif %}
+      </div>
+    </article>
+  </div>
+{% empty %}
+  <p class="text-muted">Todavía no tienes autorizaciones de visita.</p>
+{% endfor %}
+</div>
+{% load static %}
+<script src="{% static 'seguridad/compartir_qr.js' %}" defer></script>
+{% endblock %}

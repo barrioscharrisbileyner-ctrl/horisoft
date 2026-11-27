@@ -16,5 +16,6 @@ urlpatterns = [
     path('inventario/', include('inventario.urls')),  # inventario
     path('proveedores/', include('proveedores.urls')),  # proveedores
     path('configuracion/', include('configuracion.urls')),  # configuración general
+    path('avisos/', include('notificaciones.urls')),
     path('', RedirectView.as_view(pattern_name='usuarios:inicio', permanent=False)),
 ]

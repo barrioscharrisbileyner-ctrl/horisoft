@@ -1,0 +1,2357 @@
+[
+ {
+  "modelo": "AccesoPropiedad",
+  "tabla": "residentes_accesopropiedad",
+  "app": "residentes",
+  "modulo": "Estructura",
+  "descripcion": "Acceso a copropiedad",
+  "campos": [
+   {
+    "columna": "id",
+    "tipo": "bigint(20)",
+    "clave": "PK",
+    "descripcion": "ID",
+    "reglas": "Autoincremental"
+   },
+   {
+    "columna": "usuario_id",
+    "tipo": "int(11)",
+    "clave": "FK → auth_user.id",
+    "descripcion": "Usuario",
+    "reglas": "NOT NULL"
+   },
+   {
+    "columna": "propiedad_horizontal_id",
+    "tipo": "int(11)",
+    "clave": "FK → residentes_propiedadhorizontal.id_ph",
+    "descripcion": "Propiedad horizontal",
+    "reglas": "NOT NULL"
+   },
+   {
+    "columna": "creado",
+    "tipo": "datetime(6)",
+    "clave": "—",
+    "descripcion": "Creado",
+    "reglas": "NOT NULL"
+   }
+  ],
+  "indices": [
+   {
+    "nombre": "acceso_usuario_propiedad_unico",
+    "unico": true,
+    "columnas": [
+     "usuario_id",
+     "propiedad_horizontal_id"
+    ]
+   },
+   {
+    "nombre": "residentes_accesopro_propiedad_horizontal_b0ce0cc4_fk_residente",
+    "unico": false,
+    "columnas": [
+     "propiedad_horizontal_id"
+    ]
+   }
+  ]
+ },
+ {
+  "modelo": "Persona",
+  "tabla": "residentes_persona",
+  "app": "residentes",
+  "modulo": "Estructura",
+  "descripcion": "Persona",
+  "campos": [
+   {
+    "columna": "id_persona",
+    "tipo": "int(11)",
+    "clave": "PK",
+    "descripcion": "Id persona",
+    "reglas": "Autoincremental"
+   },
+   {
+    "columna": "numero_documento",
+    "tipo": "varchar(20)",
+    "clave": "UNIQUE",
+    "descripcion": "Número de documento",
+    "reglas": "NOT NULL"
+   },
+   {
+    "columna": "nombre",
+    "tipo": "varchar(150)",
+    "clave": "—",
+    "descripcion": "Nombre completo",
+    "reglas": "NOT NULL"
+   },
+   {
+    "columna": "telefono",
+    "tipo": "varchar(20)",
+    "clave": "—",
+    "descripcion": "Teléfono",
+    "reglas": "NOT NULL"
+   },
+   {
+    "columna": "email",
+    "tipo": "varchar(254)",
+    "clave": "—",
+    "descripcion": "Correo electrónico",
+    "reglas": "NOT NULL"
+   }
+  ],
+  "indices": [
+   {
+    "nombre": "numero_documento",
+    "unico": true,
+    "columnas": [
+     "numero_documento"
+    ]
+   }
+  ]
+ },
+ {
+  "modelo": "PropiedadHorizontal",
+  "tabla": "residentes_propiedadhorizontal",
+  "app": "residentes",
+  "modulo": "Estructura",
+  "descripcion": "Propiedad horizontal",
+  "campos": [
+   {
+    "columna": "id_ph",
+    "tipo": "int(11)",
+    "clave": "PK",
+    "descripcion": "Id ph",
+    "reglas": "Autoincremental"
+   },
+   {
+    "columna": "nombre",
+    "tipo": "varchar(150)",
+    "clave": "—",
+    "descripcion": "Nombre de la copropiedad",
+    "reglas": "NOT NULL"
+   },
+   {
+    "columna": "nit",
+    "tipo": "varchar(30)",
+    "clave": "—",
+    "descripcion": "NIT",
+    "reglas": "NOT NULL"
+   }
+  ],
+  "indices": []
+ },
+ {
+  "modelo": "Residencia",
+  "tabla": "residentes_residencia",
+  "app": "residentes",
+  "modulo": "Estructura",
+  "descripcion": "Residencia",
+  "campos": [
+   {
+    "columna": "id_residencia",
+    "tipo": "int(11)",
+    "clave": "PK",
+    "descripcion": "Id residencia",
+    "reglas": "Autoincremental"
+   },
+   {
+    "columna": "id_persona",
+    "tipo": "int(11)",
+    "clave": "FK → residentes_persona.id_persona",
+    "descripcion": "Persona",
+    "reglas": "NOT NULL"
+   },
+   {
+    "columna": "id_unidad",
+    "tipo": "int(11)",
+    "clave": "FK → residentes_unidadresidencial.id_unidad",
+    "descripcion": "Unidad residencial",
+    "reglas": "NOT NULL"
+   },
+   {
+    "columna": "rol",
+    "tipo": "varchar(20)",
+    "clave": "—",
+    "descripcion": "Rol",
+    "reglas": "NOT NULL; Valores: Propietario, Arrendatario, Familiar; Por defecto: Arrendatario"
+   },
+   {
+    "columna": "fecha_inicio",
+    "tipo": "date",
+    "clave": "—",
+    "descripcion": "Fecha de inicio",
+    "reglas": "NOT NULL"
+   },
+   {
+    "columna": "activo",
+    "tipo": "tinyint(1)",
+    "clave": "—",
+    "descripcion": "Residencia activa",
+    "reglas": "NOT NULL; Por defecto: True"
+   }
+  ],
+  "indices": [
+   {
+    "nombre": "residentes_residenci_id_persona_48bdf6b2_fk_residente",
+    "unico": false,
+    "columnas": [
+     "id_persona"
+    ]
+   },
+   {
+    "nombre": "residentes_residenci_id_unidad_6fb387b8_fk_residente",
+    "unico": false,
+    "columnas": [
+     "id_unidad"
+    ]
+   }
+  ]
+ },
+ {
+  "modelo": "UnidadResidencial",
+  "tabla": "residentes_unidadresidencial",
+  "app": "residentes",
+  "modulo": "Estructura",
+  "descripcion": "Unidad residencial",
+  "campos": [
+   {
+    "columna": "id_unidad",
+    "tipo": "int(11)",
+    "clave": "PK",
+    "descripcion": "Id unidad",
+    "reglas": "Autoincremental"
+   },
+   {
+    "columna": "numero_unidad",
+    "tipo": "varchar(20)",
+    "clave": "—",
+    "descripcion": "Número de unidad (Apto/Casa)",
+    "reglas": "NOT NULL"
+   },
+   {
+    "columna": "tipo_unidad",
+    "tipo": "varchar(20)",
+    "clave": "—",
+    "descripcion": "Tipo de unidad",
+    "reglas": "NOT NULL; Valores: Apartamento, Casa, Local; Por defecto: Apartamento"
+   },
+   {
+    "columna": "id_ph",
+    "tipo": "int(11)",
+    "clave": "FK → residentes_propiedadhorizontal.id_ph",
+    "descripcion": "Propiedad horizontal",
+    "reglas": "NOT NULL"
+   }
+  ],
+  "indices": [
+   {
+    "nombre": "residentes_unidadresidencial_numero_unidad_id_ph_12864019_uniq",
+    "unico": true,
+    "columnas": [
+     "numero_unidad",
+     "id_ph"
+    ]
+   },
+   {
+    "nombre": "residentes_unidadres_id_ph_a5347150_fk_residente",
+    "unico": false,
+    "columnas": [
+     "id_ph"
+    ]
+   }
+  ]
+ },
+ {
+  "modelo": "PerfilUsuario",
+  "tabla": "usuarios_perfilusuario",
+  "app": "usuarios",
+  "modulo": "Estructura",
+  "descripcion": "Perfil de usuario",
+  "campos": [
+   {
+    "columna": "id",
+    "tipo": "bigint(20)",
+    "clave": "PK",
+    "descripcion": "ID",
+    "reglas": "Autoincremental"
+   },
+   {
+    "columna": "user_id",
+    "tipo": "int(11)",
+    "clave": "FK → auth_user.id, UNIQUE",
+    "descripcion": "User",
+    "reglas": "NOT NULL"
+   },
+   {
+    "columna": "rol",
+    "tipo": "varchar(20)",
+    "clave": "—",
+    "descripcion": "Rol",
+    "reglas": "NOT NULL; Valores: Administrador, Residente, Vigilante, Administrativo, Proveedor; Por defecto: Residente"
+   },
+   {
+    "columna": "persona_id",
+    "tipo": "int(11)",
+    "clave": "FK → residentes_persona.id_persona, UNIQUE",
+    "descripcion": "Obligatoria para los residentes.",
+    "reglas": "Admite NULL"
+   },
+   {
+    "columna": "creado",
+    "tipo": "datetime(6)",
+    "clave": "—",
+    "descripcion": "Creado",
+    "reglas": "NOT NULL"
+   }
+  ],
+  "indices": [
+   {
+    "nombre": "persona_id",
+    "unico": true,
+    "columnas": [
+     "persona_id"
+    ]
+   },
+   {
+    "nombre": "user_id",
+    "unico": true,
+    "columnas": [
+     "user_id"
+    ]
+   }
+  ]
+ },
+ {
+  "modelo": "Reserva",
+  "tabla": "reservas_reserva",
+  "app": "reservas",
+  "modulo": "Reservas",
+  "descripcion": "Reserva",
+  "campos": [
+   {
+    "columna": "id_reserva",
+    "tipo": "int(11)",
+    "clave": "PK",
+    "descripcion": "Id reserva",
+    "reglas": "Autoincremental"
+   },
+   {
+    "columna": "id_zona",
+    "tipo": "int(11)",
+    "clave": "FK → reservas_zonacomun.id_zona",
+    "descripcion": "Zona común",
+    "reglas": "NOT NULL"
+   },
+   {
+    "columna": "id_residencia",
+    "tipo": "int(11)",
+    "clave": "FK → residentes_residencia.id_residencia",
+    "descripcion": "Residencia",
+    "reglas": "NOT NULL"
+   },
+   {
+    "columna": "fecha",
+    "tipo": "date",
+    "clave": "—",
+    "descripcion": "Fecha",
+    "reglas": "NOT NULL"
+   },
+   {
+    "columna": "hora_inicio",
+    "tipo": "time(6)",
+    "clave": "—",
+    "descripcion": "Hora de inicio",
+    "reglas": "NOT NULL"
+   },
+   {
+    "columna": "hora_fin",
+    "tipo": "time(6)",
+    "clave": "—",
+    "descripcion": "Hora de fin",
+    "reglas": "NOT NULL"
+   },
+   {
+    "columna": "observaciones",
+    "tipo": "varchar(255)",
+    "clave": "—",
+    "descripcion": "Observaciones",
+    "reglas": "NOT NULL"
+   },
+   {
+    "columna": "estado",
+    "tipo": "varchar(20)",
+    "clave": "—",
+    "descripcion": "Estado",
+    "reglas": "NOT NULL; Valores: Pendiente, Confirmada, Cancelada; Por defecto: Pendiente"
+   },
+   {
+    "columna": "comprobante",
+    "tipo": "varchar(100)",
+    "clave": "—",
+    "descripcion": "Comprobante de pago",
+    "reglas": "NOT NULL"
+   },
+   {
+    "columna": "valor_a_pagar",
+    "tipo": "int(10) unsigned",
+    "clave": "—",
+    "descripcion": "Valor a pagar (COP)",
+    "reglas": "NOT NULL; Por defecto: 0"
+   },
+   {
+    "columna": "estado_pago",
+    "tipo": "varchar(20)",
+    "clave": "—",
+    "descripcion": "Estado del pago",
+    "reglas": "NOT NULL; Valores: No aplica, Por verificar, Verificado, Rechazado; Por defecto: No aplica"
+   },
+   {
+    "columna": "motivo_rechazo",
+    "tipo": "longtext",
+    "clave": "—",
+    "descripcion": "Motivo de rechazo",
+    "reglas": "NOT NULL"
+   },
+   {
+    "columna": "verificado_por_id",
+    "tipo": "int(11)",
+    "clave": "FK → auth_user.id",
+    "descripcion": "Verificado por",
+    "reglas": "Admite NULL"
+   },
+   {
+    "columna": "fecha_verificacion",
+    "tipo": "datetime(6)",
+    "clave": "—",
+    "descripcion": "Fecha de verificación",
+    "reglas": "Admite NULL"
+   },
+   {
+    "columna": "creada",
+    "tipo": "datetime(6)",
+    "clave": "—",
+    "descripcion": "Creada el",
+    "reglas": "NOT NULL"
+   }
+  ],
+  "indices": [
+   {
+    "nombre": "reservas_reserva_id_residencia_32086148_fk_residente",
+    "unico": false,
+    "columnas": [
+     "id_residencia"
+    ]
+   },
+   {
+    "nombre": "reservas_reserva_verificado_por_id_011418e3_fk_auth_user_id",
+    "unico": false,
+    "columnas": [
+     "verificado_por_id"
+    ]
+   },
+   {
+    "nombre": "reserva_zona_fecha_idx",
+    "unico": false,
+    "columnas": [
+     "id_zona",
+     "fecha"
+    ]
+   }
+  ]
+ },
+ {
+  "modelo": "ZonaComun",
+  "tabla": "reservas_zonacomun",
+  "app": "reservas",
+  "modulo": "Reservas",
+  "descripcion": "Zona común",
+  "campos": [
+   {
+    "columna": "id_zona",
+    "tipo": "int(11)",
+    "clave": "PK",
+    "descripcion": "Id zona",
+    "reglas": "Autoincremental"
+   },
+   {
+    "columna": "nombre",
+    "tipo": "varchar(100)",
+    "clave": "—",
+    "descripcion": "Nombre",
+    "reglas": "NOT NULL"
+   },
+   {
+    "columna": "descripcion",
+    "tipo": "varchar(255)",
+    "clave": "—",
+    "descripcion": "Descripción",
+    "reglas": "NOT NULL"
+   },
+   {
+    "columna": "capacidad",
+    "tipo": "int(10) unsigned",
+    "clave": "—",
+    "descripcion": "Capacidad (personas)",
+    "reglas": "NOT NULL"
+   },
+   {
+    "columna": "costo_reserva",
+    "tipo": "int(10) unsigned",
+    "clave": "—",
+    "descripcion": "Costo de la reserva (COP)",
+    "reglas": "NOT NULL; Por defecto: 0"
+   },
+   {
+    "columna": "estado",
+    "tipo": "varchar(20)",
+    "clave": "—",
+    "descripcion": "Estado",
+    "reglas": "NOT NULL; Valores: Disponible, Mantenimiento, Inactiva; Por defecto: Disponible"
+   },
+   {
+    "columna": "propiedad_horizontal_id",
+    "tipo": "int(11)",
+    "clave": "FK → residentes_propiedadhorizontal.id_ph",
+    "descripcion": "Propiedad horizontal",
+    "reglas": "NOT NULL"
+   }
+  ],
+  "indices": [
+   {
+    "nombre": "zona_nombre_por_propiedad_unico",
+    "unico": true,
+    "columnas": [
+     "propiedad_horizontal_id",
+     "nombre"
+    ]
+   }
+  ]
+ },
+ {
+  "modelo": "Pqr",
+  "tabla": "pqrs_pqr",
+  "app": "pqrs",
+  "modulo": "Atención",
+  "descripcion": "Pqr",
+  "campos": [
+   {
+    "columna": "id_pqr",
+    "tipo": "int(11)",
+    "clave": "PK",
+    "descripcion": "Id pqr",
+    "reglas": "Autoincremental"
+   },
+   {
+    "columna": "residencia_id",
+    "tipo": "int(11)",
+    "clave": "FK → residentes_residencia.id_residencia",
+    "descripcion": "Residencia",
+    "reglas": "NOT NULL"
+   },
+   {
+    "columna": "tipo",
+    "tipo": "varchar(20)",
+    "clave": "—",
+    "descripcion": "Tipo",
+    "reglas": "NOT NULL; Valores: Petición, Queja, Reclamo, Sugerencia; Por defecto: Petición"
+   },
+   {
+    "columna": "asunto",
+    "tipo": "varchar(160)",
+    "clave": "—",
+    "descripcion": "Asunto",
+    "reglas": "NOT NULL"
+   },
+   {
+    "columna": "descripcion",
+    "tipo": "longtext",
+    "clave": "—",
+    "descripcion": "Descripción",
+    "reglas": "NOT NULL"
+   },
+   {
+    "columna": "respuesta",
+    "tipo": "longtext",
+    "clave": "—",
+    "descripcion": "Respuesta",
+    "reglas": "NOT NULL"
+   },
+   {
+    "columna": "estado",
+    "tipo": "varchar(20)",
+    "clave": "—",
+    "descripcion": "Estado",
+    "reglas": "NOT NULL; Valores: Abierta, En proceso, Cerrada; Por defecto: Abierta"
+   },
+   {
+    "columna": "fecha_creacion",
+    "tipo": "datetime(6)",
+    "clave": "—",
+    "descripcion": "Creada el",
+    "reglas": "NOT NULL"
+   },
+   {
+    "columna": "fecha_actualizacion",
+    "tipo": "datetime(6)",
+    "clave": "—",
+    "descripcion": "Actualizada el",
+    "reglas": "NOT NULL"
+   }
+  ],
+  "indices": [
+   {
+    "nombre": "pqrs_pqr_residencia_id_bb806930_fk_residente",
+    "unico": false,
+    "columnas": [
+     "residencia_id"
+    ]
+   }
+  ]
+ },
+ {
+  "modelo": "ConvenioPago",
+  "tabla": "financiera_conveniopago",
+  "app": "financiera",
+  "modulo": "Finanzas",
+  "descripcion": "Convenio de pago",
+  "campos": [
+   {
+    "columna": "id",
+    "tipo": "bigint(20)",
+    "clave": "PK",
+    "descripcion": "ID",
+    "reglas": "Autoincremental"
+   },
+   {
+    "columna": "cuenta_id",
+    "tipo": "int(11)",
+    "clave": "FK → financiera_cuentacobro.id_cuenta",
+    "descripcion": "Cuenta de cobro",
+    "reglas": "NOT NULL"
+   },
+   {
+    "columna": "cuotas",
+    "tipo": "int(10) unsigned",
+    "clave": "—",
+    "descripcion": "Número de cuotas",
+    "reglas": "NOT NULL"
+   },
+   {
+    "columna": "valor_cuota",
+    "tipo": "decimal(12,2)",
+    "clave": "—",
+    "descripcion": "Valor por cuota",
+    "reglas": "NOT NULL"
+   },
+   {
+    "columna": "estado",
+    "tipo": "varchar(20)",
+    "clave": "—",
+    "descripcion": "Estado",
+    "reglas": "NOT NULL; Valores: Pendiente, Aprobado, Cumplido, Cancelado; Por defecto: Pendiente"
+   }
+  ],
+  "indices": [
+   {
+    "nombre": "financiera_conveniop_cuenta_id_00ccd23e_fk_financier",
+    "unico": false,
+    "columnas": [
+     "cuenta_id"
+    ]
+   }
+  ]
+ },
+ {
+  "modelo": "CorreccionCuentaCobro",
+  "tabla": "financiera_correccioncuentacobro",
+  "app": "financiera",
+  "modulo": "Finanzas",
+  "descripcion": "Corrección de cuenta de cobro",
+  "campos": [
+   {
+    "columna": "id_correccion",
+    "tipo": "int(11)",
+    "clave": "PK",
+    "descripcion": "Id correccion",
+    "reglas": "Autoincremental"
+   },
+   {
+    "columna": "cuenta_id",
+    "tipo": "int(11)",
+    "clave": "FK → financiera_cuentacobro.id_cuenta",
+    "descripcion": "Cuenta",
+    "reglas": "NOT NULL"
+   },
+   {
+    "columna": "accion",
+    "tipo": "varchar(20)",
+    "clave": "—",
+    "descripcion": "Acción",
+    "reglas": "NOT NULL; Valores: Edición, Anulación"
+   },
+   {
+    "columna": "observacion",
+    "tipo": "longtext",
+    "clave": "—",
+    "descripcion": "Observación",
+    "reglas": "NOT NULL"
+   },
+   {
+    "columna": "datos_anteriores",
+    "tipo": "longtext",
+    "clave": "—",
+    "descripcion": "Datos anteriores",
+    "reglas": "NOT NULL"
+   },
+   {
+    "columna": "datos_nuevos",
+    "tipo": "longtext",
+    "clave": "—",
+    "descripcion": "Datos nuevos",
+    "reglas": "NOT NULL"
+   },
+   {
+    "columna": "realizado_por_id",
+    "tipo": "int(11)",
+    "clave": "FK → auth_user.id",
+    "descripcion": "Realizado por",
+    "reglas": "Admite NULL"
+   },
+   {
+    "columna": "fecha",
+    "tipo": "datetime(6)",
+    "clave": "—",
+    "descripcion": "Fecha",
+    "reglas": "NOT NULL"
+   }
+  ],
+  "indices": [
+   {
+    "nombre": "financiera_correccio_cuenta_id_3e7a41b9_fk_financier",
+    "unico": false,
+    "columnas": [
+     "cuenta_id"
+    ]
+   },
+   {
+    "nombre": "financiera_correccio_realizado_por_id_8c52d0f6_fk_auth_user",
+    "unico": false,
+    "columnas": [
+     "realizado_por_id"
+    ]
+   }
+  ]
+ },
+ {
+  "modelo": "CuentaCobro",
+  "tabla": "financiera_cuentacobro",
+  "app": "financiera",
+  "modulo": "Finanzas",
+  "descripcion": "Cuenta de cobro",
+  "campos": [
+   {
+    "columna": "id_cuenta",
+    "tipo": "int(11)",
+    "clave": "PK",
+    "descripcion": "Id cuenta",
+    "reglas": "Autoincremental"
+   },
+   {
+    "columna": "residencia_id",
+    "tipo": "int(11)",
+    "clave": "FK → residentes_residencia.id_residencia",
+    "descripcion": "Residencia",
+    "reglas": "NOT NULL"
+   },
+   {
+    "columna": "concepto",
+    "tipo": "varchar(200)",
+    "clave": "—",
+    "descripcion": "Concepto",
+    "reglas": "NOT NULL"
+   },
+   {
+    "columna": "valor",
+    "tipo": "decimal(12,2)",
+    "clave": "—",
+    "descripcion": "Valor",
+    "reglas": "NOT NULL"
+   },
+   {
+    "columna": "valor_pagado",
+    "tipo": "decimal(12,2)",
+    "clave": "—",
+    "descripcion": "Valor pagado",
+    "reglas": "NOT NULL; Por defecto: 0.00"
+   },
+   {
+    "columna": "fecha_vencimiento",
+    "tipo": "date",
+    "clave": "—",
+    "descripcion": "Fecha de vencimiento",
+    "reglas": "NOT NULL"
+   },
+   {
+    "columna": "estado",
+    "tipo": "varchar(20)",
+    "clave": "—",
+    "descripcion": "Estado",
+    "reglas": "NOT NULL; Valores: Pendiente, Pagada, Vencida; Por defecto: Pendiente"
+   },
+   {
+    "columna": "activo",
+    "tipo": "tinyint(1)",
+    "clave": "—",
+    "descripcion": "Activa",
+    "reglas": "NOT NULL; Por defecto: True"
+   },
+   {
+    "columna": "fecha_creacion",
+    "tipo": "datetime(6)",
+    "clave": "—",
+    "descripcion": "Creada el",
+    "reglas": "NOT NULL"
+   },
+   {
+    "columna": "fecha_actualizacion",
+    "tipo": "datetime(6)",
+    "clave": "—",
+    "descripcion": "Actualizada el",
+    "reglas": "NOT NULL"
+   }
+  ],
+  "indices": [
+   {
+    "nombre": "financiera_cuentacob_residencia_id_b7202d97_fk_residente",
+    "unico": false,
+    "columnas": [
+     "residencia_id"
+    ]
+   }
+  ]
+ },
+ {
+  "modelo": "Multa",
+  "tabla": "financiera_multa",
+  "app": "financiera",
+  "modulo": "Finanzas",
+  "descripcion": "Multa",
+  "campos": [
+   {
+    "columna": "id",
+    "tipo": "bigint(20)",
+    "clave": "PK",
+    "descripcion": "ID",
+    "reglas": "Autoincremental"
+   },
+   {
+    "columna": "residencia_id",
+    "tipo": "int(11)",
+    "clave": "FK → residentes_residencia.id_residencia",
+    "descripcion": "Residencia",
+    "reglas": "NOT NULL"
+   },
+   {
+    "columna": "concepto",
+    "tipo": "varchar(200)",
+    "clave": "—",
+    "descripcion": "Concepto",
+    "reglas": "NOT NULL"
+   },
+   {
+    "columna": "valor",
+    "tipo": "decimal(12,2)",
+    "clave": "—",
+    "descripcion": "Valor",
+    "reglas": "NOT NULL"
+   },
+   {
+    "columna": "fecha",
+    "tipo": "date",
+    "clave": "—",
+    "descripcion": "Fecha",
+    "reglas": "NOT NULL"
+   },
+   {
+    "columna": "estado",
+    "tipo": "varchar(20)",
+    "clave": "—",
+    "descripcion": "Estado",
+    "reglas": "NOT NULL; Valores: Pendiente, Pagada, Anulada; Por defecto: Pendiente"
+   }
+  ],
+  "indices": [
+   {
+    "nombre": "financiera_multa_residencia_id_2d1fd999_fk_residente",
+    "unico": false,
+    "columnas": [
+     "residencia_id"
+    ]
+   }
+  ]
+ },
+ {
+  "modelo": "Pago",
+  "tabla": "financiera_pago",
+  "app": "financiera",
+  "modulo": "Finanzas",
+  "descripcion": "Pago",
+  "campos": [
+   {
+    "columna": "id_pago",
+    "tipo": "int(11)",
+    "clave": "PK",
+    "descripcion": "Id pago",
+    "reglas": "Autoincremental"
+   },
+   {
+    "columna": "cuenta_id",
+    "tipo": "int(11)",
+    "clave": "FK → financiera_cuentacobro.id_cuenta",
+    "descripcion": "Cuenta",
+    "reglas": "NOT NULL"
+   },
+   {
+    "columna": "valor_pagado",
+    "tipo": "decimal(12,2)",
+    "clave": "—",
+    "descripcion": "Valor pagado",
+    "reglas": "NOT NULL"
+   },
+   {
+    "columna": "metodo_pago",
+    "tipo": "varchar(30)",
+    "clave": "—",
+    "descripcion": "Método de pago",
+    "reglas": "NOT NULL; Valores: Efectivo, Transferencia, Consignación, App bancaria, Tarjeta, PSE, Ajuste administrativo"
+   },
+   {
+    "columna": "referencia",
+    "tipo": "varchar(100)",
+    "clave": "—",
+    "descripcion": "Referencia",
+    "reglas": "NOT NULL"
+   },
+   {
+    "columna": "registrado_por_id",
+    "tipo": "int(11)",
+    "clave": "FK → auth_user.id",
+    "descripcion": "Registrado por",
+    "reglas": "Admite NULL"
+   },
+   {
+    "columna": "fecha_pago",
+    "tipo": "datetime(6)",
+    "clave": "—",
+    "descripcion": "Fecha de pago",
+    "reglas": "NOT NULL"
+   }
+  ],
+  "indices": [
+   {
+    "nombre": "financiera_pago_cuenta_id_51828c6d_fk_financier",
+    "unico": false,
+    "columnas": [
+     "cuenta_id"
+    ]
+   },
+   {
+    "nombre": "financiera_pago_registrado_por_id_24538887_fk_auth_user_id",
+    "unico": false,
+    "columnas": [
+     "registrado_por_id"
+    ]
+   }
+  ]
+ },
+ {
+  "modelo": "ReportePago",
+  "tabla": "financiera_reportepago",
+  "app": "financiera",
+  "modulo": "Finanzas",
+  "descripcion": "Reporte de pago",
+  "campos": [
+   {
+    "columna": "id",
+    "tipo": "bigint(20)",
+    "clave": "PK",
+    "descripcion": "ID",
+    "reglas": "Autoincremental"
+   },
+   {
+    "columna": "cuenta_id",
+    "tipo": "int(11)",
+    "clave": "FK → financiera_cuentacobro.id_cuenta",
+    "descripcion": "Cuenta de cobro",
+    "reglas": "NOT NULL"
+   },
+   {
+    "columna": "valor_reportado",
+    "tipo": "decimal(12,2)",
+    "clave": "—",
+    "descripcion": "Valor reportado",
+    "reglas": "NOT NULL"
+   },
+   {
+    "columna": "fecha_pago",
+    "tipo": "date",
+    "clave": "—",
+    "descripcion": "Fecha del pago",
+    "reglas": "NOT NULL"
+   },
+   {
+    "columna": "metodo_pago",
+    "tipo": "varchar(30)",
+    "clave": "—",
+    "descripcion": "Método de pago",
+    "reglas": "NOT NULL; Valores: Efectivo, Transferencia, Consignación, App bancaria, Tarjeta, PSE, Ajuste administrativo"
+   },
+   {
+    "columna": "referencia",
+    "tipo": "varchar(100)",
+    "clave": "—",
+    "descripcion": "Referencia",
+    "reglas": "NOT NULL"
+   },
+   {
+    "columna": "comprobante",
+    "tipo": "varchar(100)",
+    "clave": "—",
+    "descripcion": "Comprobante",
+    "reglas": "NOT NULL"
+   },
+   {
+    "columna": "estado",
+    "tipo": "varchar(20)",
+    "clave": "—",
+    "descripcion": "Estado",
+    "reglas": "NOT NULL; Valores: Por verificar, Aprobado, Rechazado; Por defecto: Por verificar"
+   },
+   {
+    "columna": "motivo_rechazo",
+    "tipo": "longtext",
+    "clave": "—",
+    "descripcion": "Motivo de rechazo",
+    "reglas": "NOT NULL"
+   },
+   {
+    "columna": "revisado_por_id",
+    "tipo": "int(11)",
+    "clave": "FK → auth_user.id",
+    "descripcion": "Revisado por",
+    "reglas": "Admite NULL"
+   },
+   {
+    "columna": "fecha_revision",
+    "tipo": "datetime(6)",
+    "clave": "—",
+    "descripcion": "Fecha de revisión",
+    "reglas": "Admite NULL"
+   },
+   {
+    "columna": "creado",
+    "tipo": "datetime(6)",
+    "clave": "—",
+    "descripcion": "Reportado el",
+    "reglas": "NOT NULL"
+   }
+  ],
+  "indices": [
+   {
+    "nombre": "financiera_reportepago_revisado_por_id_30179818_fk_auth_user_id",
+    "unico": false,
+    "columnas": [
+     "revisado_por_id"
+    ]
+   },
+   {
+    "nombre": "financiera_reportepa_cuenta_id_be517a0c_fk_financier",
+    "unico": false,
+    "columnas": [
+     "cuenta_id"
+    ]
+   }
+  ]
+ },
+ {
+  "modelo": "Comunicado",
+  "tabla": "comunicaciones_comunicado",
+  "app": "comunicaciones",
+  "modulo": "Atención",
+  "descripcion": "Comunicado",
+  "campos": [
+   {
+    "columna": "id_comunicado",
+    "tipo": "int(11)",
+    "clave": "PK",
+    "descripcion": "Id comunicado",
+    "reglas": "Autoincremental"
+   },
+   {
+    "columna": "titulo",
+    "tipo": "varchar(200)",
+    "clave": "—",
+    "descripcion": "Título",
+    "reglas": "NOT NULL"
+   },
+   {
+    "columna": "contenido",
+    "tipo": "longtext",
+    "clave": "—",
+    "descripcion": "Contenido",
+    "reglas": "NOT NULL"
+   },
+   {
+    "columna": "tipo",
+    "tipo": "varchar(30)",
+    "clave": "—",
+    "descripcion": "Tipo",
+    "reglas": "NOT NULL; Valores: Junta o reunión, Jornada de limpieza, Fumigación, Emergencia, Otro; Por defecto: Otro"
+   },
+   {
+    "columna": "fecha_evento",
+    "tipo": "datetime(6)",
+    "clave": "—",
+    "descripcion": "Fecha y hora del evento",
+    "reglas": "Admite NULL"
+   },
+   {
+    "columna": "vigencia_hasta",
+    "tipo": "date",
+    "clave": "—",
+    "descripcion": "Vigente hasta",
+    "reglas": "Admite NULL"
+   },
+   {
+    "columna": "dirigido_a",
+    "tipo": "varchar(20)",
+    "clave": "—",
+    "descripcion": "Dirigido a",
+    "reglas": "NOT NULL; Valores: Todos, Administradores, Residentes, Vigilantes; Por defecto: Todos"
+   },
+   {
+    "columna": "autor_id",
+    "tipo": "int(11)",
+    "clave": "FK → auth_user.id",
+    "descripcion": "Autor",
+    "reglas": "NOT NULL"
+   },
+   {
+    "columna": "propiedad_horizontal_id",
+    "tipo": "int(11)",
+    "clave": "FK → residentes_propiedadhorizontal.id_ph",
+    "descripcion": "Propiedad horizontal",
+    "reglas": "NOT NULL"
+   },
+   {
+    "columna": "estado",
+    "tipo": "varchar(20)",
+    "clave": "—",
+    "descripcion": "Estado",
+    "reglas": "NOT NULL; Valores: Publicado, Archivado; Por defecto: Publicado"
+   },
+   {
+    "columna": "fecha_publicacion",
+    "tipo": "datetime(6)",
+    "clave": "—",
+    "descripcion": "Publicación",
+    "reglas": "NOT NULL"
+   },
+   {
+    "columna": "fecha_actualizacion",
+    "tipo": "datetime(6)",
+    "clave": "—",
+    "descripcion": "Actualización",
+    "reglas": "NOT NULL"
+   }
+  ],
+  "indices": [
+   {
+    "nombre": "comunicaciones_comunicado_autor_id_24cc09ae_fk_auth_user_id",
+    "unico": false,
+    "columnas": [
+     "autor_id"
+    ]
+   },
+   {
+    "nombre": "comunicaciones_comun_propiedad_horizontal_2cf364e1_fk_residente",
+    "unico": false,
+    "columnas": [
+     "propiedad_horizontal_id"
+    ]
+   }
+  ]
+ },
+ {
+  "modelo": "Documento",
+  "tabla": "documental_documento",
+  "app": "documental",
+  "modulo": "Atención",
+  "descripcion": "Documento",
+  "campos": [
+   {
+    "columna": "id_documento",
+    "tipo": "int(11)",
+    "clave": "PK",
+    "descripcion": "Id documento",
+    "reglas": "Autoincremental"
+   },
+   {
+    "columna": "titulo",
+    "tipo": "varchar(200)",
+    "clave": "—",
+    "descripcion": "Título",
+    "reglas": "NOT NULL"
+   },
+   {
+    "columna": "tipo",
+    "tipo": "varchar(20)",
+    "clave": "—",
+    "descripcion": "Tipo",
+    "reglas": "NOT NULL; Valores: Reglamento, Acta, Circular, Otro; Por defecto: Reglamento"
+   },
+   {
+    "columna": "responsable_id",
+    "tipo": "int(11)",
+    "clave": "FK → auth_user.id",
+    "descripcion": "Responsable",
+    "reglas": "NOT NULL"
+   },
+   {
+    "columna": "propiedad_horizontal_id",
+    "tipo": "int(11)",
+    "clave": "FK → residentes_propiedadhorizontal.id_ph",
+    "descripcion": "Propiedad horizontal",
+    "reglas": "NOT NULL"
+   },
+   {
+    "columna": "url_archivo",
+    "tipo": "varchar(500)",
+    "clave": "—",
+    "descripcion": "URL externa del archivo",
+    "reglas": "NOT NULL"
+   },
+   {
+    "columna": "archivo",
+    "tipo": "varchar(100)",
+    "clave": "—",
+    "descripcion": "Archivo PDF",
+    "reglas": "NOT NULL"
+   },
+   {
+    "columna": "descripcion",
+    "tipo": "longtext",
+    "clave": "—",
+    "descripcion": "Descripción",
+    "reglas": "NOT NULL"
+   },
+   {
+    "columna": "fecha_subida",
+    "tipo": "datetime(6)",
+    "clave": "—",
+    "descripcion": "Fecha de subida",
+    "reglas": "NOT NULL"
+   }
+  ],
+  "indices": [
+   {
+    "nombre": "documental_documento_propiedad_horizontal_f1e0844b_fk_residente",
+    "unico": false,
+    "columnas": [
+     "propiedad_horizontal_id"
+    ]
+   },
+   {
+    "nombre": "documental_documento_responsable_id_aaf4447a_fk_auth_user_id",
+    "unico": false,
+    "columnas": [
+     "responsable_id"
+    ]
+   }
+  ]
+ },
+ {
+  "modelo": "AutorizacionVisita",
+  "tabla": "seguridad_autorizacionvisita",
+  "app": "seguridad",
+  "modulo": "Seguridad",
+  "descripcion": "Autorización de visita",
+  "campos": [
+   {
+    "columna": "id",
+    "tipo": "bigint(20)",
+    "clave": "PK",
+    "descripcion": "ID",
+    "reglas": "Autoincremental"
+   },
+   {
+    "columna": "residencia_id",
+    "tipo": "int(11)",
+    "clave": "FK → residentes_residencia.id_residencia",
+    "descripcion": "Residencia",
+    "reglas": "NOT NULL"
+   },
+   {
+    "columna": "nombre_visitante",
+    "tipo": "varchar(150)",
+    "clave": "—",
+    "descripcion": "Nombre del visitante",
+    "reglas": "NOT NULL"
+   },
+   {
+    "columna": "documento",
+    "tipo": "varchar(30)",
+    "clave": "—",
+    "descripcion": "Documento",
+    "reglas": "NOT NULL"
+   },
+   {
+    "columna": "placa",
+    "tipo": "varchar(20)",
+    "clave": "—",
+    "descripcion": "Placa del vehículo",
+    "reglas": "NOT NULL"
+   },
+   {
+    "columna": "valido_desde",
+    "tipo": "datetime(6)",
+    "clave": "—",
+    "descripcion": "Válido desde",
+    "reglas": "NOT NULL"
+   },
+   {
+    "columna": "valido_hasta",
+    "tipo": "datetime(6)",
+    "clave": "—",
+    "descripcion": "Válido hasta",
+    "reglas": "NOT NULL"
+   },
+   {
+    "columna": "token",
+    "tipo": "varchar(128)",
+    "clave": "UNIQUE",
+    "descripcion": "Token privado",
+    "reglas": "NOT NULL"
+   },
+   {
+    "columna": "estado",
+    "tipo": "varchar(20)",
+    "clave": "—",
+    "descripcion": "Estado",
+    "reglas": "NOT NULL; Valores: Activa, Usada, Vencida, Cancelada; Por defecto: Activa"
+   },
+   {
+    "columna": "creada_por_id",
+    "tipo": "int(11)",
+    "clave": "FK → auth_user.id",
+    "descripcion": "Creada por",
+    "reglas": "Admite NULL"
+   },
+   {
+    "columna": "visita_id",
+    "tipo": "int(11)",
+    "clave": "FK → seguridad_visitante.id_visita",
+    "descripcion": "Visita registrada",
+    "reglas": "Admite NULL"
+   },
+   {
+    "columna": "creada",
+    "tipo": "datetime(6)",
+    "clave": "—",
+    "descripcion": "Creada el",
+    "reglas": "NOT NULL"
+   }
+  ],
+  "indices": [
+   {
+    "nombre": "qr_res_estado_idx",
+    "unico": false,
+    "columnas": [
+     "residencia_id",
+     "estado"
+    ]
+   },
+   {
+    "nombre": "seguridad_autorizaci_creada_por_id_a346fe06_fk_auth_user",
+    "unico": false,
+    "columnas": [
+     "creada_por_id"
+    ]
+   },
+   {
+    "nombre": "seguridad_autorizaci_visita_id_348a3b01_fk_seguridad",
+    "unico": false,
+    "columnas": [
+     "visita_id"
+    ]
+   },
+   {
+    "nombre": "token",
+    "unico": true,
+    "columnas": [
+     "token"
+    ]
+   }
+  ]
+ },
+ {
+  "modelo": "Camara",
+  "tabla": "seguridad_camara",
+  "app": "seguridad",
+  "modulo": "Seguridad",
+  "descripcion": "Cámara",
+  "campos": [
+   {
+    "columna": "id",
+    "tipo": "bigint(20)",
+    "clave": "PK",
+    "descripcion": "ID",
+    "reglas": "Autoincremental"
+   },
+   {
+    "columna": "ubicacion",
+    "tipo": "varchar(150)",
+    "clave": "—",
+    "descripcion": "Ubicación",
+    "reglas": "NOT NULL"
+   },
+   {
+    "columna": "estado",
+    "tipo": "varchar(20)",
+    "clave": "—",
+    "descripcion": "Estado",
+    "reglas": "NOT NULL; Valores: Activa, Inactiva, Mantenimiento; Por defecto: Activa"
+   },
+   {
+    "columna": "zona_id",
+    "tipo": "int(11)",
+    "clave": "FK → reservas_zonacomun.id_zona",
+    "descripcion": "Zona común",
+    "reglas": "NOT NULL"
+   }
+  ],
+  "indices": [
+   {
+    "nombre": "seguridad_camara_zona_id_39b04afa_fk_reservas_zonacomun_id_zona",
+    "unico": false,
+    "columnas": [
+     "zona_id"
+    ]
+   }
+  ]
+ },
+ {
+  "modelo": "IntentoValidacionQR",
+  "tabla": "seguridad_intentovalidacionqr",
+  "app": "seguridad",
+  "modulo": "Seguridad",
+  "descripcion": "Intento de validación qr",
+  "campos": [
+   {
+    "columna": "id",
+    "tipo": "bigint(20)",
+    "clave": "PK",
+    "descripcion": "ID",
+    "reglas": "Autoincremental"
+   },
+   {
+    "columna": "propiedad_horizontal_id",
+    "tipo": "int(11)",
+    "clave": "FK → residentes_propiedadhorizontal.id_ph",
+    "descripcion": "Copropiedad donde se validó",
+    "reglas": "NOT NULL"
+   },
+   {
+    "columna": "autorizacion_id",
+    "tipo": "bigint(20)",
+    "clave": "FK → seguridad_autorizacionvisita.id",
+    "descripcion": "Autorización",
+    "reglas": "Admite NULL"
+   },
+   {
+    "columna": "usuario_id",
+    "tipo": "int(11)",
+    "clave": "FK → auth_user.id",
+    "descripcion": "Validado por",
+    "reglas": "Admite NULL"
+   },
+   {
+    "columna": "huella_token",
+    "tipo": "varchar(64)",
+    "clave": "—",
+    "descripcion": "Huella token",
+    "reglas": "NOT NULL"
+   },
+   {
+    "columna": "resultado",
+    "tipo": "varchar(30)",
+    "clave": "—",
+    "descripcion": "Resultado",
+    "reglas": "NOT NULL; Valores: Válido, No encontrado, Otra copropiedad, Vencido, Fuera de vigencia, Ya usado, Cancelado, Ingreso duplicado, Fuera de horario"
+   },
+   {
+    "columna": "tipo",
+    "tipo": "varchar(12)",
+    "clave": "—",
+    "descripcion": "Tipo",
+    "reglas": "NOT NULL; Valores: Validación, Generación; Por defecto: Validación"
+   },
+   {
+    "columna": "fecha",
+    "tipo": "datetime(6)",
+    "clave": "—",
+    "descripcion": "Fecha del intento",
+    "reglas": "NOT NULL"
+   }
+  ],
+  "indices": [
+   {
+    "nombre": "seguridad_intentovalidacionqr_huella_token_4a2fec4a",
+    "unico": false,
+    "columnas": [
+     "huella_token"
+    ]
+   },
+   {
+    "nombre": "seguridad_intentoval_autorizacion_id_0766bbca_fk_seguridad",
+    "unico": false,
+    "columnas": [
+     "autorizacion_id"
+    ]
+   },
+   {
+    "nombre": "seguridad_intentoval_propiedad_horizontal_c54cc1ba_fk_residente",
+    "unico": false,
+    "columnas": [
+     "propiedad_horizontal_id"
+    ]
+   },
+   {
+    "nombre": "seguridad_intentoval_usuario_id_678a194c_fk_auth_user",
+    "unico": false,
+    "columnas": [
+     "usuario_id"
+    ]
+   }
+  ]
+ },
+ {
+  "modelo": "PoliticaVisitas",
+  "tabla": "seguridad_politicavisitas",
+  "app": "seguridad",
+  "modulo": "Seguridad",
+  "descripcion": "Política de visitas",
+  "campos": [
+   {
+    "columna": "id",
+    "tipo": "bigint(20)",
+    "clave": "PK",
+    "descripcion": "ID",
+    "reglas": "Autoincremental"
+   },
+   {
+    "columna": "propiedad_horizontal_id",
+    "tipo": "int(11)",
+    "clave": "FK → residentes_propiedadhorizontal.id_ph, UNIQUE",
+    "descripcion": "Propiedad horizontal",
+    "reglas": "NOT NULL"
+   },
+   {
+    "columna": "hora_inicio_generacion",
+    "tipo": "time(6)",
+    "clave": "—",
+    "descripcion": "Desde qué hora se pueden generar QR",
+    "reglas": "NOT NULL; Por defecto: 06:00:00"
+   },
+   {
+    "columna": "hora_fin_generacion",
+    "tipo": "time(6)",
+    "clave": "—",
+    "descripcion": "Hasta qué hora se pueden generar QR",
+    "reglas": "NOT NULL; Por defecto: 20:00:00"
+   },
+   {
+    "columna": "max_qr_activos_por_unidad",
+    "tipo": "smallint(5) unsigned",
+    "clave": "—",
+    "descripcion": "Máximo de QR activos por unidad",
+    "reglas": "NOT NULL; Por defecto: 3"
+   },
+   {
+    "columna": "antelacion_maxima_horas",
+    "tipo": "smallint(5) unsigned",
+    "clave": "—",
+    "descripcion": "Antelación máxima (horas)",
+    "reglas": "NOT NULL; Por defecto: 168"
+   },
+   {
+    "columna": "duracion_maxima_horas",
+    "tipo": "smallint(5) unsigned",
+    "clave": "—",
+    "descripcion": "Duración máxima (horas)",
+    "reglas": "NOT NULL; Por defecto: 24"
+   }
+  ],
+  "indices": [
+   {
+    "nombre": "propiedad_horizontal_id",
+    "unico": true,
+    "columnas": [
+     "propiedad_horizontal_id"
+    ]
+   }
+  ]
+ },
+ {
+  "modelo": "Vehiculo",
+  "tabla": "seguridad_vehiculo",
+  "app": "seguridad",
+  "modulo": "Seguridad",
+  "descripcion": "Vehículo",
+  "campos": [
+   {
+    "columna": "id",
+    "tipo": "bigint(20)",
+    "clave": "PK",
+    "descripcion": "ID",
+    "reglas": "Autoincremental"
+   },
+   {
+    "columna": "placa",
+    "tipo": "varchar(6)",
+    "clave": "UNIQUE",
+    "descripcion": "Placa",
+    "reglas": "NOT NULL"
+   },
+   {
+    "columna": "tipo",
+    "tipo": "varchar(20)",
+    "clave": "—",
+    "descripcion": "Tipo",
+    "reglas": "NOT NULL; Valores: Automóvil, Motocicleta, Otro"
+   },
+   {
+    "columna": "residencia_id",
+    "tipo": "int(11)",
+    "clave": "FK → residentes_residencia.id_residencia",
+    "descripcion": "Residencia",
+    "reglas": "NOT NULL"
+   }
+  ],
+  "indices": [
+   {
+    "nombre": "placa",
+    "unico": true,
+    "columnas": [
+     "placa"
+    ]
+   },
+   {
+    "nombre": "seguridad_vehiculo_residencia_id_5ea3066e_fk_residente",
+    "unico": false,
+    "columnas": [
+     "residencia_id"
+    ]
+   }
+  ]
+ },
+ {
+  "modelo": "Vigilante",
+  "tabla": "seguridad_vigilante",
+  "app": "seguridad",
+  "modulo": "Seguridad",
+  "descripcion": "Vigilante",
+  "campos": [
+   {
+    "columna": "id_vigilante",
+    "tipo": "int(11)",
+    "clave": "PK",
+    "descripcion": "Id vigilante",
+    "reglas": "Autoincremental"
+   },
+   {
+    "columna": "nombre",
+    "tipo": "varchar(150)",
+    "clave": "—",
+    "descripcion": "Nombre",
+    "reglas": "NOT NULL"
+   },
+   {
+    "columna": "documento",
+    "tipo": "varchar(30)",
+    "clave": "—",
+    "descripcion": "Documento",
+    "reglas": "NOT NULL"
+   },
+   {
+    "columna": "telefono",
+    "tipo": "varchar(20)",
+    "clave": "—",
+    "descripcion": "Teléfono",
+    "reglas": "NOT NULL"
+   },
+   {
+    "columna": "turno",
+    "tipo": "varchar(20)",
+    "clave": "—",
+    "descripcion": "Turno",
+    "reglas": "NOT NULL; Valores: Diurno, Nocturno, Mixto; Por defecto: Diurno"
+   },
+   {
+    "columna": "estado",
+    "tipo": "varchar(20)",
+    "clave": "—",
+    "descripcion": "Estado",
+    "reglas": "NOT NULL; Valores: Activo, Inactivo; Por defecto: Activo"
+   },
+   {
+    "columna": "fecha_creacion",
+    "tipo": "datetime(6)",
+    "clave": "—",
+    "descripcion": "Fecha de registro",
+    "reglas": "NOT NULL"
+   },
+   {
+    "columna": "propiedad_horizontal_id",
+    "tipo": "int(11)",
+    "clave": "FK → residentes_propiedadhorizontal.id_ph",
+    "descripcion": "Propiedad horizontal",
+    "reglas": "NOT NULL"
+   }
+  ],
+  "indices": [
+   {
+    "nombre": "vigilante_documento_por_propiedad_unico",
+    "unico": true,
+    "columnas": [
+     "propiedad_horizontal_id",
+     "documento"
+    ]
+   }
+  ]
+ },
+ {
+  "modelo": "Visitante",
+  "tabla": "seguridad_visitante",
+  "app": "seguridad",
+  "modulo": "Seguridad",
+  "descripcion": "Visitante",
+  "campos": [
+   {
+    "columna": "id_visita",
+    "tipo": "int(11)",
+    "clave": "PK",
+    "descripcion": "Id visita",
+    "reglas": "Autoincremental"
+   },
+   {
+    "columna": "nombre",
+    "tipo": "varchar(150)",
+    "clave": "—",
+    "descripcion": "Nombre",
+    "reglas": "NOT NULL"
+   },
+   {
+    "columna": "documento",
+    "tipo": "varchar(30)",
+    "clave": "—",
+    "descripcion": "Documento",
+    "reglas": "NOT NULL"
+   },
+   {
+    "columna": "residencia_id",
+    "tipo": "int(11)",
+    "clave": "FK → residentes_residencia.id_residencia",
+    "descripcion": "Residencia",
+    "reglas": "NOT NULL"
+   },
+   {
+    "columna": "vigilante_id",
+    "tipo": "int(11)",
+    "clave": "FK → seguridad_vigilante.id_vigilante",
+    "descripcion": "Vigilante",
+    "reglas": "Admite NULL"
+   },
+   {
+    "columna": "registrado_por_id",
+    "tipo": "int(11)",
+    "clave": "FK → auth_user.id",
+    "descripcion": "Validado por",
+    "reglas": "Admite NULL"
+   },
+   {
+    "columna": "origen",
+    "tipo": "varchar(10)",
+    "clave": "—",
+    "descripcion": "Origen del registro",
+    "reglas": "NOT NULL; Valores: Manual, QR; Por defecto: Manual"
+   },
+   {
+    "columna": "motivo",
+    "tipo": "varchar(200)",
+    "clave": "—",
+    "descripcion": "Motivo",
+    "reglas": "NOT NULL"
+   },
+   {
+    "columna": "placa_vehiculo",
+    "tipo": "varchar(20)",
+    "clave": "—",
+    "descripcion": "Placa del vehículo",
+    "reglas": "NOT NULL"
+   },
+   {
+    "columna": "fecha",
+    "tipo": "date",
+    "clave": "—",
+    "descripcion": "Fecha",
+    "reglas": "NOT NULL"
+   },
+   {
+    "columna": "hora_ingreso",
+    "tipo": "datetime(6)",
+    "clave": "—",
+    "descripcion": "Hora de ingreso",
+    "reglas": "NOT NULL"
+   },
+   {
+    "columna": "hora_salida",
+    "tipo": "datetime(6)",
+    "clave": "—",
+    "descripcion": "Hora de salida",
+    "reglas": "Admite NULL"
+   },
+   {
+    "columna": "estado",
+    "tipo": "varchar(20)",
+    "clave": "—",
+    "descripcion": "Estado",
+    "reglas": "NOT NULL; Valores: En instalación, Finalizada; Por defecto: En instalación"
+   }
+  ],
+  "indices": [
+   {
+    "nombre": "seguridad_visitante_registrado_por_id_1f71762c_fk_auth_user_id",
+    "unico": false,
+    "columnas": [
+     "registrado_por_id"
+    ]
+   },
+   {
+    "nombre": "seguridad_visitante_residencia_id_9e7fc8bf_fk_residente",
+    "unico": false,
+    "columnas": [
+     "residencia_id"
+    ]
+   },
+   {
+    "nombre": "seguridad_visitante_vigilante_id_43058b6e_fk_seguridad",
+    "unico": false,
+    "columnas": [
+     "vigilante_id"
+    ]
+   }
+  ]
+ },
+ {
+  "modelo": "ItemInventario",
+  "tabla": "inventario_iteminventario",
+  "app": "inventario",
+  "modulo": "Operación",
+  "descripcion": "Ítem de inventario",
+  "campos": [
+   {
+    "columna": "id_item",
+    "tipo": "int(11)",
+    "clave": "PK",
+    "descripcion": "Id item",
+    "reglas": "Autoincremental"
+   },
+   {
+    "columna": "nombre",
+    "tipo": "varchar(150)",
+    "clave": "—",
+    "descripcion": "Nombre",
+    "reglas": "NOT NULL"
+   },
+   {
+    "columna": "categoria",
+    "tipo": "varchar(100)",
+    "clave": "—",
+    "descripcion": "Categoría",
+    "reglas": "NOT NULL"
+   },
+   {
+    "columna": "cantidad",
+    "tipo": "int(10) unsigned",
+    "clave": "—",
+    "descripcion": "Cantidad",
+    "reglas": "NOT NULL; Por defecto: 0"
+   },
+   {
+    "columna": "cantidad_minima",
+    "tipo": "int(10) unsigned",
+    "clave": "—",
+    "descripcion": "Cantidad mínima",
+    "reglas": "NOT NULL; Por defecto: 0"
+   },
+   {
+    "columna": "ubicacion",
+    "tipo": "varchar(200)",
+    "clave": "—",
+    "descripcion": "Ubicación",
+    "reglas": "NOT NULL"
+   },
+   {
+    "columna": "estado",
+    "tipo": "varchar(30)",
+    "clave": "—",
+    "descripcion": "Estado",
+    "reglas": "NOT NULL; Valores: Bueno, Regular, Malo, Fuera de servicio; Por defecto: Bueno"
+   },
+   {
+    "columna": "fecha_creacion",
+    "tipo": "datetime(6)",
+    "clave": "—",
+    "descripcion": "Fecha de registro",
+    "reglas": "NOT NULL"
+   },
+   {
+    "columna": "propiedad_horizontal_id",
+    "tipo": "int(11)",
+    "clave": "FK → residentes_propiedadhorizontal.id_ph",
+    "descripcion": "Propiedad horizontal",
+    "reglas": "NOT NULL"
+   }
+  ],
+  "indices": [
+   {
+    "nombre": "inventario_iteminven_propiedad_horizontal_3f4e2a6d_fk_residente",
+    "unico": false,
+    "columnas": [
+     "propiedad_horizontal_id"
+    ]
+   }
+  ]
+ },
+ {
+  "modelo": "MovimientoInventario",
+  "tabla": "inventario_movimientoinventario",
+  "app": "inventario",
+  "modulo": "Operación",
+  "descripcion": "Movimiento de inventario",
+  "campos": [
+   {
+    "columna": "id_movimiento",
+    "tipo": "int(11)",
+    "clave": "PK",
+    "descripcion": "Id movimiento",
+    "reglas": "Autoincremental"
+   },
+   {
+    "columna": "item_id",
+    "tipo": "int(11)",
+    "clave": "FK → inventario_iteminventario.id_item",
+    "descripcion": "Ítem",
+    "reglas": "NOT NULL"
+   },
+   {
+    "columna": "tipo",
+    "tipo": "varchar(10)",
+    "clave": "—",
+    "descripcion": "Tipo",
+    "reglas": "NOT NULL; Valores: Salida, Retorno, Ingreso, Ajuste"
+   },
+   {
+    "columna": "cantidad",
+    "tipo": "int(10) unsigned",
+    "clave": "—",
+    "descripcion": "Cantidad",
+    "reglas": "NOT NULL"
+   },
+   {
+    "columna": "cantidad_antes",
+    "tipo": "int(10) unsigned",
+    "clave": "—",
+    "descripcion": "Disponible antes",
+    "reglas": "NOT NULL"
+   },
+   {
+    "columna": "cantidad_despues",
+    "tipo": "int(10) unsigned",
+    "clave": "—",
+    "descripcion": "Disponible después",
+    "reglas": "NOT NULL"
+   },
+   {
+    "columna": "ubicacion_origen",
+    "tipo": "varchar(200)",
+    "clave": "—",
+    "descripcion": "Ubicación de origen",
+    "reglas": "NOT NULL"
+   },
+   {
+    "columna": "ubicacion_destino",
+    "tipo": "varchar(200)",
+    "clave": "—",
+    "descripcion": "Ubicación de destino",
+    "reglas": "NOT NULL"
+   },
+   {
+    "columna": "motivo",
+    "tipo": "varchar(200)",
+    "clave": "—",
+    "descripcion": "Motivo o evento",
+    "reglas": "NOT NULL"
+   },
+   {
+    "columna": "responsable",
+    "tipo": "varchar(150)",
+    "clave": "—",
+    "descripcion": "Persona que recibe o entrega",
+    "reglas": "NOT NULL"
+   },
+   {
+    "columna": "observaciones",
+    "tipo": "longtext",
+    "clave": "—",
+    "descripcion": "Observaciones",
+    "reglas": "NOT NULL"
+   },
+   {
+    "columna": "salida_relacionada_id",
+    "tipo": "int(11)",
+    "clave": "FK → inventario_movimientoinventario.id_movimiento",
+    "descripcion": "Salida relacionada",
+    "reglas": "Admite NULL"
+   },
+   {
+    "columna": "registrado_por_id",
+    "tipo": "int(11)",
+    "clave": "FK → auth_user.id",
+    "descripcion": "Registrado por",
+    "reglas": "Admite NULL"
+   },
+   {
+    "columna": "fecha",
+    "tipo": "datetime(6)",
+    "clave": "—",
+    "descripcion": "Fecha",
+    "reglas": "NOT NULL"
+   },
+   {
+    "columna": "documento_firmado",
+    "tipo": "varchar(100)",
+    "clave": "—",
+    "descripcion": "Documento firmado",
+    "reglas": "NOT NULL"
+   },
+   {
+    "columna": "documento_cargado",
+    "tipo": "datetime(6)",
+    "clave": "—",
+    "descripcion": "Documento cargado el",
+    "reglas": "Admite NULL"
+   }
+  ],
+  "indices": [
+   {
+    "nombre": "inventario_movimient_item_id_71c4e9a3_fk_inventari",
+    "unico": false,
+    "columnas": [
+     "item_id"
+    ]
+   },
+   {
+    "nombre": "inventario_movimient_registrado_por_id_a05b3d18_fk_auth_user",
+    "unico": false,
+    "columnas": [
+     "registrado_por_id"
+    ]
+   },
+   {
+    "nombre": "inventario_movimient_salida_relacionada_i_4f92c6e7_fk_inventari",
+    "unico": false,
+    "columnas": [
+     "salida_relacionada_id"
+    ]
+   }
+  ]
+ },
+ {
+  "modelo": "Proveedor",
+  "tabla": "proveedores_proveedor",
+  "app": "proveedores",
+  "modulo": "Operación",
+  "descripcion": "Proveedor",
+  "campos": [
+   {
+    "columna": "id_proveedor",
+    "tipo": "int(11)",
+    "clave": "PK",
+    "descripcion": "Id proveedor",
+    "reglas": "Autoincremental"
+   },
+   {
+    "columna": "nombre",
+    "tipo": "varchar(150)",
+    "clave": "—",
+    "descripcion": "Nombre",
+    "reglas": "NOT NULL"
+   },
+   {
+    "columna": "nit",
+    "tipo": "varchar(30)",
+    "clave": "—",
+    "descripcion": "NIT",
+    "reglas": "NOT NULL"
+   },
+   {
+    "columna": "servicio",
+    "tipo": "varchar(150)",
+    "clave": "—",
+    "descripcion": "Servicio",
+    "reglas": "NOT NULL"
+   },
+   {
+    "columna": "telefono",
+    "tipo": "varchar(20)",
+    "clave": "—",
+    "descripcion": "Teléfono",
+    "reglas": "NOT NULL"
+   },
+   {
+    "columna": "estado",
+    "tipo": "varchar(20)",
+    "clave": "—",
+    "descripcion": "Estado",
+    "reglas": "NOT NULL; Valores: Activo, Inactivo; Por defecto: Activo"
+   },
+   {
+    "columna": "fecha_creacion",
+    "tipo": "datetime(6)",
+    "clave": "—",
+    "descripcion": "Fecha de registro",
+    "reglas": "NOT NULL"
+   },
+   {
+    "columna": "propiedad_horizontal_id",
+    "tipo": "int(11)",
+    "clave": "FK → residentes_propiedadhorizontal.id_ph",
+    "descripcion": "Propiedad horizontal",
+    "reglas": "NOT NULL"
+   }
+  ],
+  "indices": [
+   {
+    "nombre": "proveedor_nit_por_propiedad_unico",
+    "unico": true,
+    "columnas": [
+     "propiedad_horizontal_id",
+     "nit"
+    ]
+   }
+  ]
+ },
+ {
+  "modelo": "ParametroConfiguracion",
+  "tabla": "configuracion_parametroconfiguracion",
+  "app": "configuracion",
+  "modulo": "Operación",
+  "descripcion": "Parámetro de configuración",
+  "campos": [
+   {
+    "columna": "id",
+    "tipo": "bigint(20)",
+    "clave": "PK",
+    "descripcion": "ID",
+    "reglas": "Autoincremental"
+   },
+   {
+    "columna": "clave",
+    "tipo": "varchar(100)",
+    "clave": "—",
+    "descripcion": "Clave",
+    "reglas": "NOT NULL"
+   },
+   {
+    "columna": "valor",
+    "tipo": "longtext",
+    "clave": "—",
+    "descripcion": "Valor",
+    "reglas": "NOT NULL"
+   },
+   {
+    "columna": "descripcion",
+    "tipo": "longtext",
+    "clave": "—",
+    "descripcion": "Descripción",
+    "reglas": "NOT NULL"
+   },
+   {
+    "columna": "fecha_actualizacion",
+    "tipo": "datetime(6)",
+    "clave": "—",
+    "descripcion": "Última actualización",
+    "reglas": "NOT NULL"
+   },
+   {
+    "columna": "propiedad_horizontal_id",
+    "tipo": "int(11)",
+    "clave": "FK → residentes_propiedadhorizontal.id_ph",
+    "descripcion": "Propiedad horizontal",
+    "reglas": "NOT NULL"
+   }
+  ],
+  "indices": [
+   {
+    "nombre": "parametro_clave_por_propiedad_unico",
+    "unico": true,
+    "columnas": [
+     "propiedad_horizontal_id",
+     "clave"
+    ]
+   }
+  ]
+ },
+ {
+  "modelo": "AuditEvent",
+  "tabla": "auditoria_auditevent",
+  "app": "auditoria",
+  "modulo": "Trazabilidad",
+  "descripcion": "Evento de auditoría",
+  "campos": [
+   {
+    "columna": "id",
+    "tipo": "bigint(20)",
+    "clave": "PK",
+    "descripcion": "ID",
+    "reglas": "Autoincremental"
+   },
+   {
+    "columna": "actor_id",
+    "tipo": "int(11)",
+    "clave": "FK → auth_user.id",
+    "descripcion": "Actor",
+    "reglas": "Admite NULL"
+   },
+   {
+    "columna": "method",
+    "tipo": "varchar(8)",
+    "clave": "—",
+    "descripcion": "Method",
+    "reglas": "NOT NULL"
+   },
+   {
+    "columna": "path",
+    "tipo": "varchar(500)",
+    "clave": "—",
+    "descripcion": "Path",
+    "reglas": "NOT NULL"
+   },
+   {
+    "columna": "status_code",
+    "tipo": "smallint(5) unsigned",
+    "clave": "—",
+    "descripcion": "Status code",
+    "reglas": "NOT NULL"
+   },
+   {
+    "columna": "created_at",
+    "tipo": "datetime(6)",
+    "clave": "—",
+    "descripcion": "Created at",
+    "reglas": "NOT NULL"
+   }
+  ],
+  "indices": [
+   {
+    "nombre": "auditoria_auditevent_actor_id_1a874dcb_fk_auth_user_id",
+    "unico": false,
+    "columnas": [
+     "actor_id"
+    ]
+   }
+  ]
+ },
+ {
+  "modelo": "Notificacion",
+  "tabla": "notificaciones_notificacion",
+  "app": "notificaciones",
+  "modulo": "Avisos",
+  "descripcion": "Notificación",
+  "campos": [
+   {
+    "columna": "id",
+    "tipo": "bigint(20)",
+    "clave": "PK",
+    "descripcion": "ID",
+    "reglas": "Autoincremental"
+   },
+   {
+    "columna": "usuario_id",
+    "tipo": "int(11)",
+    "clave": "FK → auth_user.id",
+    "descripcion": "Usuario",
+    "reglas": "NOT NULL"
+   },
+   {
+    "columna": "propiedad_horizontal_id",
+    "tipo": "int(11)",
+    "clave": "FK → residentes_propiedadhorizontal.id_ph",
+    "descripcion": "Propiedad horizontal",
+    "reglas": "NOT NULL"
+   },
+   {
+    "columna": "tipo",
+    "tipo": "varchar(30)",
+    "clave": "—",
+    "descripcion": "Tipo",
+    "reglas": "NOT NULL; Valores: Pago aprobado, Pago rechazado, Reserva verificada, Reserva rechazada, Emergencia, Cuenta de cobro corregida, Cuenta de cobro anulada"
+   },
+   {
+    "columna": "mensaje",
+    "tipo": "longtext",
+    "clave": "—",
+    "descripcion": "Mensaje",
+    "reglas": "NOT NULL"
+   },
+   {
+    "columna": "enlace",
+    "tipo": "varchar(500)",
+    "clave": "—",
+    "descripcion": "Enlace interno",
+    "reglas": "NOT NULL"
+   },
+   {
+    "columna": "leida",
+    "tipo": "tinyint(1)",
+    "clave": "—",
+    "descripcion": "Leída",
+    "reglas": "NOT NULL; Por defecto: False"
+   },
+   {
+    "columna": "fecha",
+    "tipo": "datetime(6)",
+    "clave": "—",
+    "descripcion": "Fecha",
+    "reglas": "NOT NULL"
+   }
+  ],
+  "indices": [
+   {
+    "nombre": "notificaciones_notif_propiedad_horizontal_beba47ac_fk_residente",
+    "unico": false,
+    "columnas": [
+     "propiedad_horizontal_id"
+    ]
+   },
+   {
+    "nombre": "notif_user_read_date_idx",
+    "unico": false,
+    "columnas": [
+     "usuario_id",
+     "leida",
+     "fecha"
+    ]
+   }
+  ]
+ }
+]

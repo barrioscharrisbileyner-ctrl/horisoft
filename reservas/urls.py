@@ -8,6 +8,11 @@ urlpatterns = [
     # Reservas
     path('', views.lista_reservas, name='lista'),
     path('nueva/', views.crear_reserva, name='crear'),
+    path('disponibilidad/', views.disponibilidad_reserva, name='disponibilidad'),
+    path('pagos-por-verificar/', views.reservas_por_verificar, name='pagos_verificar'),
+    path('<int:pk>/comprobante/', views.descargar_comprobante_reserva, name='comprobante'),
+    path('<int:pk>/pago/verificar/', views.verificar_reserva_view, name='pago_verificar'),
+    path('<int:pk>/pago/rechazar/', views.rechazar_reserva_view, name='pago_rechazar'),
     path('<int:pk>/editar/', views.editar_reserva, name='editar'),
     path('<int:pk>/estado/', views.cambiar_estado, name='estado'),
     path('<int:pk>/eliminar/', views.eliminar_reserva, name='eliminar'),

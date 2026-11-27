@@ -4,7 +4,8 @@ from django.contrib.auth import get_user_model
 from django.core.exceptions import ValidationError
 from django.db import models, transaction
 from django.core.validators import MinValueValidator
-
+from django.core.validators import FileExtensionValidator
+from horisoft.file_validation import private_receipt_path, validate_private_receipt
 from residentes.models import Residencia
 
 User = get_user_model()
@@ -69,19 +70,25 @@ class CuentaCobro(models.Model):
 class Pago(models.Model):
     METODO_EFECTIVO = 'Efectivo'
     METODO_TRANSFERENCIA = 'Transferencia'
+    METODO_CONSIGNACION = 'Consignación'
+    METODO_APP_BANCARIA = 'App bancaria'
     METODO_TARJETA = 'Tarjeta'
     METODO_PSE = 'PSE'
+    METODO_AJUSTE_ADMINISTRATIVO = 'Ajuste administrativo'
     METODOS = [
         (METODO_EFECTIVO, 'Efectivo'),
         (METODO_TRANSFERENCIA, 'Transferencia'),
+        (METODO_CONSIGNACION, 'Consignación'),
+        (METODO_APP_BANCARIA, 'App bancaria'),
         (METODO_TARJETA, 'Tarjeta'),
         (METODO_PSE, 'PSE'),
+        (METODO_AJUSTE_ADMINISTRATIVO, 'Ajuste administrativo'),
     ]
 
     id_pago = models.AutoField(primary_key=True)
     cuenta = models.ForeignKey(CuentaCobro, on_delete=models.PROTECT, related_name='pagos', verbose_name='Cuenta')
     valor_pagado = models.DecimalField('Valor pagado', max_digits=12, decimal_places=2)
-    metodo_pago = models.CharField('Método de pago', max_length=20, choices=METODOS)
+    metodo_pago = models.CharField('Método de pago', max_length=30, choices=METODOS)
     referencia = models.CharField('Referencia', max_length=100, blank=True, default='')
     registrado_por = models.ForeignKey(User, on_delete=models.SET_NULL, null=True, blank=True, related_name='pagos_registrados', verbose_name='Registrado por')
     fecha_pago = models.DateTimeField('Fecha de pago', auto_now_add=True)
@@ -126,6 +133,67 @@ class Pago(models.Model):
 
     def delete(self, *args, **kwargs):
         raise ValidationError('Los pagos son inmutables; no se pueden editar ni borrar.')
+
+
+class ReportePago(models.Model):
+    ESTADO_POR_VERIFICAR = 'Por verificar'
+    ESTADO_APROBADO = 'Aprobado'
+    ESTADO_RECHAZADO = 'Rechazado'
+    ESTADOS = [
+        (ESTADO_POR_VERIFICAR, 'Por verificar'),
+        (ESTADO_APROBADO, 'Aprobado'),
+        (ESTADO_RECHAZADO, 'Rechazado'),
+    ]
+
+    cuenta = models.ForeignKey(
+        CuentaCobro,
+        on_delete=models.PROTECT,
+        related_name='reportes_pago',
+        verbose_name='Cuenta de cobro',
+    )
+    valor_reportado = models.DecimalField('Valor reportado', max_digits=12, decimal_places=2)
+    fecha_pago = models.DateField('Fecha del pago')
+    metodo_pago = models.CharField('Método de pago', max_length=30, choices=Pago.METODOS)
+    referencia = models.CharField('Referencia', max_length=100, blank=True)
+    comprobante = models.FileField(
+        'Comprobante',
+        upload_to=private_receipt_path,
+        validators=[
+            FileExtensionValidator(allowed_extensions=['jpg', 'jpeg', 'png', 'pdf']),
+            validate_private_receipt,
+        ],
+    )
+    estado = models.CharField(
+        'Estado', max_length=20, choices=ESTADOS, default=ESTADO_POR_VERIFICAR,
+    )
+    motivo_rechazo = models.TextField('Motivo de rechazo', blank=True)
+    revisado_por = models.ForeignKey(
+        User,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name='reportes_pago_revisados',
+        verbose_name='Revisado por',
+    )
+    fecha_revision = models.DateTimeField('Fecha de revisión', null=True, blank=True)
+    creado = models.DateTimeField('Reportado el', auto_now_add=True)
+
+    class Meta:
+        ordering = ['-creado']
+        verbose_name = 'Reporte de pago'
+        verbose_name_plural = 'Reportes de pago'
+
+    def __str__(self):
+        return f'{self.cuenta.concepto}: {self.valor_reportado} ({self.estado})'
+
+    def clean(self):
+        super().clean()
+        if self.valor_reportado is not None and self.valor_reportado <= 0:
+            raise ValidationError({'valor_reportado': 'El valor reportado debe ser mayor que cero.'})
+        if self.estado == self.ESTADO_RECHAZADO and not self.motivo_rechazo.strip():
+            raise ValidationError({'motivo_rechazo': 'El motivo del rechazo es obligatorio.'})
+        if self.estado != self.ESTADO_RECHAZADO and self.motivo_rechazo:
+            raise ValidationError({'motivo_rechazo': 'Solo los reportes rechazados tienen motivo de rechazo.'})
 
 
 class Multa(models.Model):
@@ -250,3 +318,36 @@ class ConvenioPago(models.Model):
             self.cuenta = cuenta
             self.full_clean()
             super().save(*args, **kwargs)
+
+
+class CorreccionCuentaCobro(models.Model):
+    """Rastro inmutable de cada edición o anulación de una cuenta de cobro."""
+
+    ACCION_EDICION = 'Edición'
+    ACCION_ANULACION = 'Anulación'
+    ACCIONES = [
+        (ACCION_EDICION, 'Edición'),
+        (ACCION_ANULACION, 'Anulación'),
+    ]
+
+    id_correccion = models.AutoField(primary_key=True)
+    cuenta = models.ForeignKey(
+        CuentaCobro, on_delete=models.PROTECT, related_name='correcciones', verbose_name='Cuenta',
+    )
+    accion = models.CharField('Acción', max_length=20, choices=ACCIONES)
+    observacion = models.TextField('Observación')
+    datos_anteriores = models.JSONField('Datos anteriores', default=dict)
+    datos_nuevos = models.JSONField('Datos nuevos', default=dict)
+    realizado_por = models.ForeignKey(
+        User, on_delete=models.SET_NULL, null=True, blank=True,
+        related_name='correcciones_cuentas', verbose_name='Realizado por',
+    )
+    fecha = models.DateTimeField('Fecha', auto_now_add=True)
+
+    class Meta:
+        ordering = ['-fecha', '-id_correccion']
+        verbose_name = 'Corrección de cuenta de cobro'
+        verbose_name_plural = 'Correcciones de cuentas de cobro'
+
+    def __str__(self):
+        return f'{self.accion} de {self.cuenta} ({self.fecha:%d/%m/%Y})'
