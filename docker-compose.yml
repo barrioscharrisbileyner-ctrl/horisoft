@@ -1,4 +1,39 @@
 services:
+  mysql-test:
+    image: mysql:8.4
+    profiles: ["test"]
+    environment:
+      MYSQL_DATABASE: horisoft_test
+      MYSQL_ROOT_PASSWORD: ${DOCKER_DB_ROOT_PASSWORD:?Set DOCKER_DB_ROOT_PASSWORD in .env}
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -uroot -p\"$$MYSQL_ROOT_PASSWORD\" --silent"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 20s
+
+  mysql-tests:
+    build: .
+    profiles: ["test"]
+    environment:
+      DJANGO_ENV: development
+      HORISOFT_TEST_DATABASE: mysql
+      MYSQL_HOST: mysql-test
+      MYSQL_PORT: 3306
+      MYSQL_NAME: horisoft_test
+      MYSQL_USER: root
+      MYSQL_PASSWORD: ${DOCKER_DB_ROOT_PASSWORD:?Set DOCKER_DB_ROOT_PASSWORD in .env}
+    command:
+      - python
+      - manage.py
+      - test
+      - reservas.tests.ReservaConcurrenteTest
+      - financiera.tests.ReportePagoConcurrenteTest
+      - seguridad.tests.AutorizacionQrConcurrenteTest
+    depends_on:
+      mysql-test:
+        condition: service_healthy
+
   db:
     image: mysql:8.4
     restart: unless-stopped

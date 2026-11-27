@@ -1,0 +1,8 @@
+{
+  "name": "horisoft-static-assets",
+  "private": true,
+  "description": "Dependencias de recursos estáticos locales de Horisoft",
+  "dependencies": {
+    "html5-qrcode": "2.3.8"
+  }
+}

@@ -17,6 +17,6 @@ local.properties
 *.apk
 *.aab
 private_media/
-.coverage*
-*.log
+.coverage
 .coverage.*
+*.log

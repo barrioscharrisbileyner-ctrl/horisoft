@@ -13,13 +13,13 @@ Entorno: Windows · Python · VS Code · **Laragon (MySQL)** · Django · Git.
 |---|---|---|
 | Residentes y Unidades | `residentes/` | Personas, copropiedades, unidades y residencias |
 | Autenticación y Roles | `usuarios/` | Inicio de sesión, perfiles, roles y permisos |
-| Zonas Comunes y Reservas | `reservas/` | Zonas, disponibilidad y reservas |
-| PQR | `pqrs/` | Registro, respuesta y cierre de solicitudes |
-| Gestión Financiera | `financiera/` | Cuentas de cobro, pagos inmutables, multas y convenios de pago |
-| Comunicaciones | `comunicaciones/` | Publicación y archivo de comunicados |
+| Zonas Comunes y Reservas | `reservas/` | Zonas, disponibilidad actualizada, reservas pagadas y verificación privada de comprobantes |
+| PQR | `pqrs/` | Registro por residentes, consulta (Administrador, Administrativo y el propio residente), respuesta y cierre por el Administrador |
+| Gestión Financiera | `financiera/` | Cuentas de cobro (individuales y cobro masivo de administración), reportes residentes, verificación de pagos, multas y convenios |
+| Comunicaciones | `comunicaciones/` | Comunicados por tipo, evento y vigencia; avisos de emergencia |
 | Gestión Documental | `documental/` | Enlaces HTTPS y PDF privados autenticados |
-| Seguridad | `seguridad/` | Vigilantes, visitantes, cámaras y vehículos |
-| Inventario | `inventario/` | Elementos y estados |
+| Seguridad | `seguridad/` | Visitantes manuales o por QR de un solo uso (el residente solo ve los de su unidad), políticas por copropiedad, cámaras y vehículos |
+| Inventario | `inventario/` | Elementos, estados, salidas y retornos entre ubicaciones con documentos firmables, ingresos y ajustes con historial |
 | Proveedores | `proveedores/` | Registro y estado de proveedores |
 | Configuración | `configuracion/` | Parámetros administrativos |
 | API REST v1 | `api_v1/` | JWT, paginación, límites por rol/IP y esquema OpenAPI |
@@ -74,14 +74,21 @@ horisoft/
 ### 2.1 Iniciar Laragon y crear la base de datos
 
 1. Abre **Laragon** y arranca **MySQL** (botón "Start All" o solo MySQL).
-2. Abre **HeidiSQL** o **phpMyAdmin** desde el menú de Laragon (botón
-   derecho → MySQL → HeidiSQL).
-3. Crea una base de datos nueva llamada **`horisoft_db`**
-   (colación recomendada: `utf8mb4_general_ci`).
+2. Desde HeidiSQL, crea la base `horisoft_db` con colación `utf8mb4`.
+3. Crea un usuario dedicado de aplicación limitado a esa base. No configures
+   Horisoft para conectarse como `root`:
 
-> Laragon por defecto usa el usuario `root` **sin contraseña**. Si tu
-> instalación tiene una contraseña distinta, configúrala en el archivo `.env`.
-> Para producción crea un usuario MySQL propio con permisos mínimos.
+```sql
+CREATE USER 'horisoft_app'@'localhost' IDENTIFIED BY 'CAMBIA_POR_UNA_CLAVE_LARGA';
+GRANT SELECT, INSERT, UPDATE, DELETE, CREATE, ALTER, INDEX, REFERENCES
+ON horisoft_db.* TO 'horisoft_app'@'localhost';
+```
+
+Los permisos DDL se requieren al ejecutar migraciones; no concedas privilegios
+globales ni `GRANT OPTION`. Si separas la cuenta de ejecución y la de
+migraciones, la cuenta de ejecución solo necesita SELECT, INSERT, UPDATE y
+DELETE sobre `horisoft_db.*`. Copia `.env.example` a `.env` y configura el
+usuario y la contraseña dedicados.
 
 ### 2.2 Entorno virtual e instalación
 
@@ -96,6 +103,11 @@ python -m venv .venv
 .venv\Scripts\activate          # En Windows
 pip install -r requirements.txt
 ```
+
+El lector de cámara usa `html5-qrcode` incluido bajo `seguridad/static/`; no
+carga la biblioteca desde CDN. El archivo de licencia del componente está en
+el mismo directorio. `package.json`/`package-lock.json` fijan su versión de
+origen para reproducir una actualización del recurso estático.
 
 > **Nota:** este proyecto usa `PyMySQL` (driver puro de Python) en vez de
 > `mysqlclient`, porque `mysqlclient` exige tener instalado Microsoft
@@ -131,6 +143,26 @@ python manage.py crear_administrador --correo tu@correo.com --nombre "Tu Nombre"
 > Para usar el panel `/admin/` de Django, crea además un superusuario con
 > `python manage.py createsuperuser` (opcional).
 
+### 2.5 Datos de demostración
+
+Carga los datos demo únicamente en una base local desechable y después de
+verificar `MYSQL_NAME`/la base seleccionada. El comando requiere `DEBUG=True`
+o `--confirmar`; en `DJANGO_ENV=production` exige siempre la opción explícita:
+
+```bash
+python manage.py crear_datos_demo --confirmar
+```
+
+Las cuentas creadas usan una contraseña pública de demostración. Nunca
+ejecutes este comando contra la base real con información de residentes.
+
+### 2.6 Empaquetar el kit
+
+En Windows ejecuta `scripts\empaquetar_kit.bat`; en macOS/Linux,
+`sh scripts/empaquetar_kit.sh`. El ZIP se crea fuera del proyecto por defecto
+y excluye `.env`, bases locales, `.venv`, `node_modules`, `.coverage` y
+artefactos de compilación. Se puede pasar una ruta de salida explícita.
+
 ## 3. Levantar el servidor (Entrega 2)
 
 ```bash
@@ -145,6 +177,10 @@ Abre `http://127.0.0.1:8000/` e inicia sesión. Cada rol llega a su sección:
 | `/residentes/` · `/personas/` · `/unidades/` · `/residencias/` | Residentes y Unidades | Administrador y Administrativo (todo); Vigilante (solo consulta) |
 | `/reservas/zonas/` | Zonas comunes | Todos menos Proveedor (gestionan Administrador y Administrativo) |
 | `/reservas/` | Reservas | Administrador y Administrativo (todas); Residente (las suyas); Vigilante (consulta) |
+| `/reservas/pagos-por-verificar/` | Bandeja de comprobantes de reservas | Administrador y Administrativo |
+| `/seguridad/visitas/mias/` | Generar, descargar, compartir y cancelar QR de visita | Residente |
+| `/seguridad/visitas/validar/` | Lector local por cámara y validación manual | Administrador, Administrativo y Vigilante |
+| `/seguridad/visitas/politicas/` y `/seguridad/visitas/intentos/` | Política QR e intentos auditables | Solo Administrador |
 | `/usuarios/` | Gestión de usuarios | Solo Administrador |
 | `/usuarios/panel/` | Panel de gestión y resumen | Administrador y Administrativo |
 | `/admin/` | Panel de Django | Superusuario |
@@ -164,7 +200,23 @@ Abre `http://127.0.0.1:8000/` e inicia sesión. Cada rol llega a su sección:
 | Eliminar reserva · gestionar usuarios | ✔ | — | — | — | — |
 | Consultar cuentas, pagos, multas y convenios propios | ✔ | ✔ | ✔ | — | — |
 | Gestionar cuentas, pagos, multas y convenios | ✔ | ✔ | — | — | — |
-| Consultar visitantes, cámaras y vehículos de su copropiedad | ✔ | ✔ | ✔ | ✔ | — |
+| Cobro masivo de la cuota de administración (todas las unidades) | ✔ | ✔ | — | — | — |
+| Registrar salidas y retornos de inventario, imprimir y adjuntar el documento firmado | ✔ | ✔ | — | — | — |
+| Registrar ingresos de inventario, corregir ítems y ajustar cantidades | ✔ | — | — | — | — |
+| Corregir o anular una cuenta de cobro (observación obligatoria, historial y aviso al residente) | ✔ | — | — | — | — |
+| Ver el historial de correcciones de una cuenta | ✔ | ✔ | — | — | — |
+| Reportar pagos de cuentas propias | — | — | ✔ | — | — |
+| Verificar pagos y reservas pagadas | ✔ | ✔ | — | — | — |
+| Consultar visitantes | todos | todos | solo los de su unidad | todos | — |
+| Consultar cámaras y vehículos de su copropiedad | ✔ | ✔ | ✔ | ✔ | — |
+| Ver el documento de identidad en la lista de vigilantes | ✔ | ✔ | — | — | — |
+| Radicar PQR | ✔ | — | ✔ (con sus residencias) | — | — |
+| Consultar PQR | todas | todas | solo las suyas | — | — |
+| Responder y cerrar PQR | ✔ | — | — | — | — |
+| Generar QR de visitas propias | — | — | ✔ | — | — |
+| Validar QR de visitas | ✔ | ✔ | — | ✔ | — |
+| Configurar política e intentos QR | ✔ | — | — | — | — |
+| Consultar comunicados vigentes | ✔ | ✔ | ✔ | ✔ | ✔ |
 | Registrar/gestionar vehículos propios | ✔ | ✔ | ✔ | — | — |
 | Gestionar cámaras | ✔ | ✔ | — | — | — |
 | Panel Administrativo | ✔ | ✔ | — | — | — |
@@ -181,19 +233,38 @@ La matriz vive en `usuarios/permisos.py`; se ajusta en un solo lugar.
    vinculado a una de esas personas.
 4. Crea 2 o 3 **Zonas comunes** (una en "Mantenimiento").
 5. Entra como ese Residente: reserva una zona; prueba un cruce de horario, una
-   fecha pasada y la zona en mantenimiento → cada caso muestra su mensaje.
-6. Entra como Administrativo y confirma la reserva.
+   fecha pasada y la zona en mantenimiento. Para una zona pagada adjunta
+   comprobante; se aparta hasta que el Administrador lo verifique.
+6. Entra como Residente en **Mis cuentas y pagos**, reporta parte del saldo con
+   comprobante; aprueba o rechaza como Administrativo y vuelve a comprobar el
+   historial del residente.
+7. Entra en **Mis visitas**, genera un QR dentro del horario de política y
+   valida el token como Vigilante. El mismo código solo puede usarse una vez.
+   Luego entra a **Seguridad** como Residente: solo debes ver las visitas de tu
+   unidad, no las de otras.
+8. Como Administrativo, abre **Cuentas de cobro → Cobro masivo**, genera la cuota
+   de administración para todas las unidades y repítela: no debe duplicar
+   cuentas. Para una cuota diferencial usa **Nueva cuenta individual**.
+9. Como Residente, abre **PQR** en el menú y radica una solicitud.
+10. Entra a **Validar QR** como Vigilante desde un celular o equipo con cámara por
+    HTTPS: la cámara debe abrirse sola. Prueba también negar el permiso.
+11. Como Administrador, en **Cuentas de cobro** anula una cuenta duplicada con una
+    observación y comprueba que el residente recibe el aviso y ya no la ve.
+12. Como Administrativo, abre **Inventario**, saca 100 unidades de un ítem hacia otro
+    lugar, imprime el documento de salida, adjunta un PDF como "firmado" y registra
+    el retorno. Como Administrador, corrige un ítem y revisa el historial.
 
 ### Datos de demostración (opcional)
 
 Para recorrer el sistema sin crear todo a mano (por ejemplo, para tomar capturas):
 
 ```bash
-python manage.py crear_datos_demo --paginacion
+python manage.py crear_datos_demo --paginacion --confirmar
 ```
 
-Crea la copropiedad, 3 unidades, 2 residentes con su residencia, 3 zonas comunes (una en
-mantenimiento), una reserva de Luis y un usuario por rol. La contraseña de todos es
+Crea la copropiedad, usuarios y residencias demo, zonas, una reserva con pago,
+un reporte de pago pendiente, comunicados (incluida una emergencia), una política
+de visitas y una autorización QR temporal. La contraseña de todos es
 `Horisoft#2026`. Es idempotente y solo para entornos de prueba.
 
 ## 4. Preparación para producción
@@ -318,6 +389,7 @@ GitHub Actions ejecuta estas verificaciones para Python 3.10–3.13.
 ```bash
 python manage.py test                # todo el proyecto
 python manage.py test usuarios       # o una app: residentes / usuarios / reservas
+python manage.py test seguridad      # validaciones QR y permisos de visitas
 ```
 
 | IDs | App | Qué verifican |
@@ -332,7 +404,12 @@ python manage.py test usuarios       # o una app: residentes / usuarios / reserv
 | CP-30, CP-31 | `residentes` | Las vistas de Residentes exigen sesión y rol |
 | CP-33 | `reservas` | Se rechaza la hora exacta actual y se acepta el minuto siguiente |
 | CP-34 | `financiera` | Multas y convenios; el total de convenios activos no supera el saldo y se cumple al pagar |
+| Fase pagos | `financiera` | Reportar pago con recibo privado, evitar exceso de saldo y aprobar/rechazar una sola vez |
+| Fase comunicados | `comunicaciones` | Visibilidad por copropiedad, edición/archivo, vigencia y banner de emergencia |
+| Fase reservas pagadas | `reservas` | Comprobante privado, precio congelado, validación y disponibilidad JSON; dos POST concurrentes al mismo horario |
 | CP-35 | `seguridad` | Placas colombianas, unicidad y vehículos limitados a la residencia del usuario |
+| Fase QR | `seguridad` | Política por copropiedad, QR de un uso, vigencia, intentos rechazados, permisos e aislamiento |
+| Suite final | Django | 148 pruebas pasan en SQLite (3 omitidas) y en MariaDB 10.11 (148 de 148); falta repetir en MySQL 8.4 y validar el lector de cámara en un dispositivo real |
 | CP-36 | `usuarios` | Panel de gestión con datos agregados por copropiedad y acceso restringido por rol |
 
 ### 5.2 Plan de pruebas manual — Residentes (plantilla)
@@ -400,9 +477,9 @@ npm test                    # suites de integración
 Los usuarios y claves de demostración se cargan solo con `NODE_ENV=development`
 o `test`. Fuera de esos entornos se exige `HORISOFT_ADMIN_EMAIL` y una clave
 `HORISOFT_ADMIN_PASSWORD` de al menos 12 caracteres. Las contraseñas se
-almacenan con bcrypt. `npm audit --omit=dev` no reporta vulnerabilidades; la
-auditoría completa conserva dos advisories moderados en `minimatch` transitivo
-de `nodemon`, documentados en [backend-node/README.md](backend-node/README.md).
+almacenan con bcrypt. El prototipo requiere Node.js 20 o 22+ para mantener
+compatibilidad con `minimatch` actualizado. `npm audit` se usa para comprobar
+dependencias de producción y desarrollo.
 
 ## 7. App móvil (`app-movil/`)
 
@@ -423,6 +500,33 @@ evidencias que se pueden generar sin exponer datos reales. La
 del estado, pruebas e incidencias. El
 [guion de demostración](docs/guion_video_demostracion.md) propone un recorrido
 de seis minutos; los manuales de usuario/técnico están en `docs/` en formato
-Word. Se regeneran con `cd backend-node; npm run docs:generate` usando la
-librería Node `docx`; los marcadores de captura deben reemplazarse solo con
-imágenes reales del aprendiz.
+Word y PDF. Se regeneran con `cd backend-node; npm run docs:generate` usando la
+librería Node `docx`. Incluyen diagramas generados desde el código
+(`docs/diagramas/`), el diccionario de datos (`docs/diccionario_datos.json`) y
+las capturas de `evidencias/manual_usuario/`, tomadas con datos ficticios.
+
+Para volver a generar los insumos de los manuales (con la base ya migrada y las
+variables `MYSQL_*` configuradas):
+
+```text
+python scripts/generar_diccionario.py   # docs/diccionario_datos.json y docs/diccionario-datos.md
+python scripts/generar_diagramas.py     # docs/diagramas/*.png (requiere Graphviz y matplotlib)
+python scripts/generar_diagramas.py --sql --solo mer   # el MER desde docs/sql/02_esquema_mysql.sql, sin base de datos
+python scripts/generar_diagrama_clases.py --desde-json # clases UML desde docs/diagrama_clases.json, sin Django
+python scripts/generar_casos_uso.py     # diagramas y plantillas de casos de uso RQ01 a RQ12
+```
+
+Los scripts SQL de instalación están en `docs/sql/` (`01_crear_base_y_usuario.sql`
+y `02_esquema_mysql.sql`).
+
+Para la entrega formativa también están disponibles el [análisis de requisitos
+y casos de uso](docs/requisitos-y-casos-de-uso.md), el [modelo de datos y
+diagramas UML/MER](docs/modelo-datos.md), los [wireframes de
+interfaz](docs/prototipos.md), la [trazabilidad entre el análisis y
+el sistema](docs/trazabilidad.md), el [plan ampliado de
+pruebas](docs/plan-de-pruebas.md) y el [guion de presentación
+final](docs/presentacion-final.md). Las pruebas manuales que aún no se han
+ejecutado se marcan como pendientes; Drive, publicación del repositorio,
+capturas nuevas, emulador y Docker requieren acciones en el entorno del
+aprendiz. El estado criterio por criterio está en
+[docs/seguimiento-checklist.md](docs/seguimiento-checklist.md).
